@@ -1,13 +1,13 @@
 altgraph==0.17.5
 pytest>=9.2.0
-certifi==2026.10.23
-charset-normalizer==3.5.2
-coverage==7.17.3
-idna==3.20
-packaging==26.3
+certifi==2026.11.20
+charset-normalizer==3.5.3
+coverage==7.18.0
+idna==3.22
+packaging==26.4
 pefile==2024.8.26
 pyinstaller==6.22.3
-pyinstaller-hooks-contrib==2026.10
+pyinstaller-hooks-contrib==2026.11
 PyQt6==6.12.0
 PyQt6-Qt6==6.12.0
 PyQt6_sip==13.13.1
@@ -15,4 +15,4 @@ pytz==2026.6
 pywin32-ctypes==0.2.3
 requests==2.34.2
 setuptools==84.2.1
-urllib3==2.8.0
+urllib3==2.8.1
