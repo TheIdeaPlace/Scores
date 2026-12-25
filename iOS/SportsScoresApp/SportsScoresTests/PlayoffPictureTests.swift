@@ -361,10 +361,6 @@ final class PlayoffPictureTextTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
 
         let list = try XCTUnwrap(scroller(in: window), "\(name): nothing was drawn")
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = size == .accessibility5 ? 1 : 2
-        var screens: [String] = []
-
         // Every heading at the top of the screen and every row in the middle, in turn, so each
         // is seen whole. What isn't a list is stepped through from its top.
         var places: [() -> Void] = []
@@ -392,19 +388,27 @@ final class PlayoffPictureTextTests: XCTestCase {
                 places.append { list.setContentOffset(CGPoint(x: 0, y: y), animated: false) }
             }
         }
-        for place in places {
-            place()
-            window.layoutIfNeeded()
-            try await Task.sleep(for: .milliseconds(60))
-            let image = UIGraphicsImageRenderer(size: screen, format: format).image { _ in
-                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        // Recognition can miss a word that's there, such as one alone on its line, so a line it
+        // didn't read whole gets another look at a sharper picture. One that's cut off stays so.
+        var screens: [String] = []
+        var missing = wanted
+        for scale in [2, 3] as [CGFloat] where !missing.isEmpty {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = scale
+            for place in places {
+                place()
+                window.layoutIfNeeded()
+                try await Task.sleep(for: .milliseconds(60))
+                let image = UIGraphicsImageRenderer(size: screen, format: format).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                let text = try read(image)
+                screens.append(text)
+                missing.removeAll { plain(text).contains(plain($0)) }
             }
-            screens.append(try read(image))
         }
 
         XCTAssertLessThanOrEqual(list.contentSize.width, screen.width, "\(name): the list is wider than the screen")
-        let shown = screens.map(plain)
-        let missing = wanted.filter { line in !shown.contains { $0.contains(plain(line)) } }
         print("PLAYOFF TEXT \(name): \(screens.count) screens, \(wanted.count) lines, \(missing.count) not read whole")
         if !missing.isEmpty { screens.forEach { print("PLAYOFF TEXT read: \($0)") } }
         XCTAssertEqual(missing, [], name)
