@@ -365,11 +365,20 @@ final class PlayoffPictureTextTests: XCTestCase {
         format.scale = size == .accessibility5 ? 1 : 2
         var screens: [String] = []
 
-        // Every row in the middle of the screen in turn, so each is seen whole, and a heading
-        // with the row it's over. What isn't a list is stepped through from its top.
+        // Every heading at the top of the screen and every row in the middle, in turn, so each
+        // is seen whole. What isn't a list is stepped through from its top.
         var places: [() -> Void] = []
         if let rows = list as? UICollectionView {
             for section in 0..<rows.numberOfSections {
+                places.append {
+                    // The heading at the top of the screen.
+                    rows.scrollToItem(at: IndexPath(item: 0, section: section), at: .top, animated: false)
+                    rows.layoutIfNeeded()
+                    if let heading = rows.layoutAttributesForSupplementaryElement(
+                        ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: section)) {
+                        rows.setContentOffset(CGPoint(x: 0, y: heading.frame.minY - rows.adjustedContentInset.top), animated: false)
+                    }
+                }
                 // At normal text a screen holds several rows.
                 for item in stride(from: 0, to: rows.numberOfItems(inSection: section), by: size == .accessibility5 ? 1 : 4) {
                     places.append {
