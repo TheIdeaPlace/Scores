@@ -97,17 +97,19 @@ struct PlayoffSection: Identifiable {
         case matchups([PlayoffMatchup])
     }
 
+    /// The conference and kind, not the heading: its count changes on a refresh, and a section
+    /// that seemed new would take VoiceOver off its row.
+    let id: String
     /// "AFC: In the hunt, 1 team"
     let heading: String
     let rows: Rows
-
-    var id: String { heading }
 }
 
 struct PlayoffPicture {
     static let spots = 7
     static let divisionWinners = 4
-    /// The regular season's length, after which nothing is "if the season ended today".
+    /// The regular season's length, after which nothing is "if the season ended today". If a
+    /// game were ever cancelled, as one was in 2022, the headings would stay as they are in season.
     static let gamesInSeason = 17
 
     let sections: [PlayoffSection]
@@ -115,7 +117,7 @@ struct PlayoffPicture {
     /// What an answer comes to.
     enum Outcome {
         case picture(PlayoffPicture)
-        /// ESPN has the teams and nobody has played.
+        /// ESPN has the teams and nobody has played, or only in the preseason.
         case notStarted
     }
 
@@ -133,13 +135,19 @@ struct PlayoffPicture {
         }
         guard conferences.count == 2 else { throw APIError.invalidResponse }
         let everyone = conferences.flatMap(\.teams)
-        if everyone.allSatisfy({ $0.games == 0 }) { return .notStarted }
+        let standings = root.groupsWithEntries.map(\.standings)
+        if standings.contains(where: { $0.seasonType == preseason }) || everyone.allSatisfy({ $0.games == 0 }) {
+            return .notStarted
+        }
 
         let isFinal = everyone.allSatisfy { $0.games >= gamesInSeason }
+        let season = standings.compactMap(\.seasonDisplayName).first { !$0.isEmpty }
         return .picture(PlayoffPicture(sections: try conferences.flatMap { conference in
-            try sections(for: shortName(conference.name), teams: conference.teams, isFinal: isFinal)
+            try sections(for: shortName(conference.name), teams: conference.teams, isFinal: isFinal, season: season)
         }))
     }
+
+    private static let preseason = 1
 
     // MARK: - One conference
 
@@ -163,10 +171,11 @@ struct PlayoffPicture {
         }
     }
 
-    private static func sections(for conference: String, teams: [RawTeam], isFinal: Bool) throws -> [PlayoffSection] {
+    private static func sections(for conference: String, teams: [RawTeam], isFinal: Bool,
+                                 season: String?) throws -> [PlayoffSection] {
         let ranked = teams.sorted { $0.seed < $1.seed }
         let seeded = ranked.prefix(spots)
-        guard ranked.map(\.seed) == Array(1...max(ranked.count, 1)), ranked.count > spots,
+        guard seeded.map(\.seed) == Array(1...spots), ranked.dropFirst(spots).allSatisfy({ $0.seed > spots }),
               Set(seeded.prefix(divisionWinners).map(\.division)).count == divisionWinners
         else { throw APIError.invalidResponse }
         let last = seeded[spots - 1]
@@ -188,18 +197,24 @@ struct PlayoffPicture {
                         status: isFinal ? "Missed the playoffs" : "Eliminated", clinch: nil)
         }
 
+        // Months later the finished season is still ESPN's answer, so it says which one it is.
+        let over = "In the playoffs" + (season.map { ", \($0) season" } ?? "")
         var sections = [
-            PlayoffSection(heading: "\(conference): \(isFinal ? "In the playoffs" : "In now"), \(count(inNow))",
+            PlayoffSection(id: "\(conference) in",
+                           heading: "\(conference): \(isFinal ? over : "In now"), \(count(inNow))",
                            rows: .teams(inNow))
         ]
         if !hunt.isEmpty {
-            sections.append(PlayoffSection(heading: "\(conference): In the hunt, \(count(hunt))", rows: .teams(hunt)))
+            sections.append(PlayoffSection(id: "\(conference) hunt",
+                                           heading: "\(conference): In the hunt, \(count(hunt))", rows: .teams(hunt)))
         }
         sections.append(PlayoffSection(
+            id: "\(conference) first round",
             heading: "\(conference): \(isFinal ? "First round" : "If the season ended today")",
             rows: .matchups(firstRound(inNow))))
         if !out.isEmpty {
             sections.append(PlayoffSection(
+                id: "\(conference) out",
                 heading: "\(conference): \(isFinal ? "Missed the playoffs" : "Eliminated"), \(count(out))",
                 rows: .teams(out)))
         }
@@ -225,10 +240,12 @@ struct PlayoffPicture {
             let games = halves % 2 == 0 ? "\(halves / 2)" : "\(halves / 2).5"
             return "\(halves == 1 ? "Half a game" : "\(games) \(halves == 2 ? "game" : "games")") back of the \(spots) seed"
         }
-        // Level on games. Teams that have played different numbers can still differ.
-        return abs(team.percent - last.percent) < 0.0001
+        // Level on games. Teams that have played different numbers can still differ, and 6-6 is
+        // level with 7-7 without being the same record.
+        if abs(team.percent - last.percent) > 0.0001 { return "Behind the \(spots) seed on win percentage" }
+        return team.games == last.games && a.wins == b.wins
             ? "Same record as the \(spots) seed, behind on tiebreakers"
-            : "Behind the \(spots) seed on win percentage"
+            : "Level with the \(spots) seed, behind on tiebreakers"
     }
 
     /// "American Football Conference" as "AFC", which is what its divisions are named by.

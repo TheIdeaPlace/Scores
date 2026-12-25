@@ -361,12 +361,18 @@ struct APIStandingsGroup: Codable {
 
     struct APIStandings: Codable {
         let entries: [APIStandingsEntry]
+        /// 1 is the preseason, 2 the regular season.
+        let seasonType: Int?
+        /// "2026"
+        let seasonDisplayName: String?
 
-        init() { entries = [] }
+        init() { entries = []; seasonType = nil; seasonDisplayName = nil }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             entries = container.lossyArray(forKey: .entries) ?? []
+            seasonType = try? container.decodeIfPresent(Int.self, forKey: .seasonType)
+            seasonDisplayName = try? container.decodeIfPresent(String.self, forKey: .seasonDisplayName)
         }
 
         struct APIStandingsEntry: Codable {

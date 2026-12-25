@@ -1212,8 +1212,9 @@ def check_nfl_playoff_picture(http, report, league):
             return
         conferences = nfl_playoff_conferences(data)
         records = [parse_record(overall_record(e) or "") for _, teams in conferences for _, _, e in teams]
-        if not any(r and sum(r) for r in records):
-            report.warn(league.key, label, "no games played, so there's no picture yet", url)
+        preseason = any((n.get("standings") or {}).get("seasonType") == 1 for n in _standing_nodes(data))
+        if preseason or not any(r and sum(r) for r in records):
+            report.warn(league.key, label, "no regular season games played, so there's no picture yet", url)
         else:
             lines = "; ".join(f"{name}: {nfl_playoff_line(teams)}" for name, teams in conferences)
             problems = nfl_playoff_problems(data)

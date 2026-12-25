@@ -22,10 +22,10 @@ final class PlayoffPictureViewModel: ObservableObject {
     /// A pull to refresh failed. The list stays, and this says it's the one last loaded.
     @Published private(set) var refreshFailed = false
 
-    /// Whether it's been asked for. The view's task runs again on coming back from a team's
-    /// schedule, and reloading then would take VoiceOver off the row it was on. It doesn't ask
-    /// again after a failure either, which is for Retry.
-    private var asked = false
+    /// When the picture showing came.
+    private var loadedAt: Date?
+    /// How old it can get before coming back to the screen asks again.
+    static let staleAfter: TimeInterval = 5 * 60
     /// Which load is the current one, so that one it has replaced changes nothing.
     private var latestLoad = 0
     private let apiService: ESPNAPIService
@@ -36,20 +36,28 @@ final class PlayoffPictureViewModel: ObservableObject {
 
     static let failure = APIError.unavailable("the playoff picture")
 
-    func load(for sport: Sport) async {
-        guard !asked else { return }
-        await retry(for: sport)
+    /// The view's task, which runs again on coming back from a team's schedule or from Divisions.
+    /// A picture a few minutes old stays; an older one is asked for again and stays up meanwhile,
+    /// so VoiceOver keeps its row. After a failure, asking again is for Retry.
+    func load(for sport: Sport, now: Date = Date()) async {
+        switch state {
+        case .loading:
+            await fetch(for: sport)
+        case .loaded:
+            if let loadedAt, now.timeIntervalSince(loadedAt) < Self.staleAfter { return }
+            await fetch(for: sport)
+        case .notStarted, .failed:
+            return
+        }
     }
 
     func retry(for sport: Sport) async {
-        asked = true
         state = .loading
         await fetch(for: sport)
     }
 
     /// Pull to refresh asks ESPN again; what's showing stays while it does and if it fails.
     func refresh(for sport: Sport) async {
-        asked = true
         await fetch(for: sport)
     }
 
@@ -61,16 +69,15 @@ final class PlayoffPictureViewModel: ObservableObject {
             let outcome = try await apiService.fetchPlayoffPicture(for: sport)
             guard load == latestLoad else { return }
             switch outcome {
-            case .picture(let picture): state = .loaded(picture)
+            case .picture(let picture):
+                state = .loaded(picture)
+                loadedAt = Date()
             case .notStarted:           state = .notStarted
             }
         } catch {
             guard load == latestLoad else { return }
-            if error is CancellationError || (error as? URLError)?.code == .cancelled {
-                // Gone from the screen. If nothing had loaded, it's asked for on coming back.
-                if case .loading = state { asked = false }
-                return
-            }
+            // Gone from the screen. If nothing had loaded, coming back asks for it.
+            if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             if case .loaded = state {
                 refreshFailed = true
             } else {

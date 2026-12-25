@@ -45,8 +45,13 @@ struct PlayoffPictureView: View {
         case .loading:
             ProgressView("Loading playoff picture...")
         case .failed(let message):
-            ErrorStateView(message: message) {
-                Task { await viewModel.retry(for: sport) }
+            // It scrolls, since the largest text doesn't fit a small phone.
+            ScrollView {
+                ErrorStateView(message: message) {
+                    Task { await viewModel.retry(for: sport) }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 40)
             }
         case .notStarted:
             ScrollView {

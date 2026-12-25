@@ -140,6 +140,30 @@ final class PlayoffPictureTests: XCTestCase {
         }
     }
 
+    /// Two .500 teams are level without having the same record.
+    func testLevelWithADifferentRecord() throws {
+        let lines = try picture(changed(["SEA": ["wins": 7, "losses": 7], "LAR": ["wins": 6, "losses": 6]])).lines()
+        XCTAssertTrue(lines[5].spoken[0].hasSuffix(", Level with the 7 seed, behind on tiebreakers"), lines[5].spoken[0])
+    }
+
+    /// In August ESPN's answer could be exhibition games, which are no playoff race.
+    func testThePreseasonIsNotAPicture() throws {
+        let raw = try XCTUnwrap(String(data: Fixtures.data("standings_NFL_divisions.json"), encoding: .utf8))
+        let preseason = raw.replacingOccurrences(of: #""seasonType":\s*2"#, with: #""seasonType": 1"#, options: .regularExpression)
+        XCTAssertNotEqual(raw, preseason)
+        let answer = try JSONDecoder().decode(APIStandingsResponse.self, from: Data(preseason.utf8))
+        guard case .notStarted = try PlayoffPicture.read(answer.root) else {
+            return XCTFail("the preseason gave a picture")
+        }
+    }
+
+    /// A refresh can change a heading's count, and the section has to stay the same one.
+    func testSectionsKeepTheirPlaceWhenACountChanges() throws {
+        let before = try picture(playoffGrid().cases[0].data).sections
+        XCTAssertEqual(before.map(\.id), ["AFC in", "AFC hunt", "AFC first round", "AFC out",
+                                          "NFC in", "NFC hunt", "NFC first round", "NFC out"])
+    }
+
     func testSeedsThatCannotBeRightAreAFailureNotAPicture() throws {
         // Two 1 seeds; no seeds at all; a wild card seeded above a division leader.
         let unusable: [[String: [String: Any]]] = [["BUF": ["playoffSeed": 2]], ["*": ["playoffSeed": 0]],
@@ -241,6 +265,25 @@ final class PlayoffPictureViewModelTests: XCTestCase {
         }
     }
 
+    func testComingBackAsksAgainOnlyWhenThePictureIsOld() async throws {
+        let model = makeModel(status: 200, body: try Fixtures.data("standings_NFL_divisions.json"))
+        await model.load(for: .nfl)
+        await model.load(for: .nfl, now: Date().addingTimeInterval(60))
+        XCTAssertEqual(PlayoffStandInESPN.asked.count, 1)
+        await model.load(for: .nfl, now: Date().addingTimeInterval(PlayoffPictureViewModel.staleAfter + 60))
+        XCTAssertEqual(PlayoffStandInESPN.asked.count, 2)
+        XCTAssertEqual(headings(model), 6)
+    }
+
+    func testLeavingWhileItLoadsAndComingBackLoadsIt() async throws {
+        let model = makeModel(status: 200, body: try Fixtures.data("standings_NFL_divisions.json"))
+        let gone = Task { await model.load(for: .nfl) }
+        gone.cancel()
+        await gone.value
+        await model.load(for: .nfl)
+        XCTAssertEqual(headings(model), 6)
+    }
+
     func testARefreshThatFailsKeepsThePicture() async throws {
         let model = makeModel(status: 200, body: try Fixtures.data("standings_NFL_divisions.json"))
         await model.load(for: .nfl)
@@ -283,17 +326,29 @@ final class PlayoffPictureTextTests: XCTestCase {
             .joined(separator: " ")
     }
 
-    private func collection(in view: UIView) -> UICollectionView? {
-        (view as? UICollectionView) ?? view.subviews.lazy.compactMap { self.collection(in: $0) }.first
+    /// The list, or whatever else scrolls.
+    private func scroller(in view: UIView) -> UIScrollView? {
+        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { self.scroller(in: $0) }.first
     }
 
     private func check(_ name: String, screen: CGSize, size: DynamicTypeSize) async throws {
         // One conference: the other has the same lines. The NFC has the longest.
         let whole = try picture(playoffGrid().cases[0].data)
         let nfc = PlayoffPicture(sections: whole.sections.filter { $0.heading.hasPrefix("NFC") })
-        let host = UIHostingController(rootView: NavigationStack {
-            PlayoffPictureList(picture: nfc, sport: .nfl)
+        var wanted: [String] = []
+        for section in nfc.sections {
+            wanted.append(section.heading)
+            switch section.rows {
+            case .teams(let teams):       wanted += teams.map { "\($0.title) \($0.detail)" }
+            case .matchups(let matchups): wanted += matchups.map { $0.text { $0.displayName } }
+            }
         }
+        try await check(name, PlayoffPictureList(picture: nfc, sport: .nfl), shows: wanted, screen: screen, size: size)
+    }
+
+    private func check(_ name: String, _ view: some View, shows wanted: [String],
+                       screen: CGSize, size: DynamicTypeSize) async throws {
+        let host = UIHostingController(rootView: NavigationStack { view }
         .environmentObject(AppSettings())
         .environment(\.dynamicTypeSize, size))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -305,7 +360,7 @@ final class PlayoffPictureTextTests: XCTestCase {
         window.layoutIfNeeded()
         try await Task.sleep(for: .milliseconds(500))
 
-        let list = try XCTUnwrap(collection(in: window), "\(name): no list was drawn")
+        let list = try XCTUnwrap(scroller(in: window), "\(name): nothing was drawn")
         let format = UIGraphicsImageRendererFormat()
         format.scale = 2
         var screens: [String] = []
@@ -323,14 +378,6 @@ final class PlayoffPictureTextTests: XCTestCase {
 
         XCTAssertLessThanOrEqual(list.contentSize.width, screen.width, "\(name): the list is wider than the screen")
         let shown = screens.map(plain)
-        var wanted: [String] = []
-        for section in nfc.sections {
-            wanted.append(section.heading)
-            switch section.rows {
-            case .teams(let teams):       wanted += teams.map { "\($0.title) \($0.detail)" }
-            case .matchups(let matchups): wanted += matchups.map { $0.text { $0.displayName } }
-            }
-        }
         let missing = wanted.filter { line in !shown.contains { $0.contains(plain(line)) } }
         print("PLAYOFF TEXT \(name): \(screens.count) screens, \(wanted.count) lines, \(missing.count) not read whole")
         if !missing.isEmpty { screens.forEach { print("PLAYOFF TEXT read: \($0)") } }
@@ -343,5 +390,15 @@ final class PlayoffPictureTextTests: XCTestCase {
     func testSmallPhoneNormalText() async throws { try await check("small, normal", screen: small, size: .large) }
     func testSmallPhoneLargestText() async throws { try await check("small, largest", screen: small, size: .accessibility5) }
     func testLargePhoneNormalText() async throws { try await check("large, normal", screen: large, size: .large) }
+    func testTheErrorAtTheLargestText() async throws {
+        PlayoffStandInESPN.status = 500
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [PlayoffStandInESPN.self]
+        let model = PlayoffPictureViewModel(apiService: ESPNAPIService(session: URLSession(configuration: config)))
+        await model.load(for: .nfl)
+        try await check("error, largest", PlayoffPictureView(sport: .nfl, viewModel: model),
+                        shows: [PlayoffPictureViewModel.failure, "Retry"], screen: small, size: .accessibility5)
+    }
+
     func testLargePhoneLargestText() async throws { try await check("large, largest", screen: large, size: .accessibility5) }
 }
