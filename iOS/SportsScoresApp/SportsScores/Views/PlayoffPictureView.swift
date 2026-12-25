@@ -109,7 +109,9 @@ struct PlayoffPictureList: View {
                 }
             }
         }
-        .listStyle(.plain)
+        // Grouped, since a plain list keeps the heading at the top with the rows showing through
+        // it, and at the largest text it would take up much of the screen.
+        .listStyle(.grouped)
     }
 
     private func teamLink(_ team: PlayoffTeam) -> some View {

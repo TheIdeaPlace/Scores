@@ -362,19 +362,36 @@ final class PlayoffPictureTextTests: XCTestCase {
 
         let list = try XCTUnwrap(scroller(in: window), "\(name): nothing was drawn")
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 2
+        format.scale = size == .accessibility5 ? 1 : 2
         var screens: [String] = []
-        var offset: CGFloat = 0
-        repeat {
-            list.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
+
+        // Every row in the middle of the screen in turn, so each is seen whole, and a heading
+        // with the row it's over. What isn't a list is stepped through from its top.
+        var places: [() -> Void] = []
+        if let rows = list as? UICollectionView {
+            for section in 0..<rows.numberOfSections {
+                // At normal text a screen holds several rows.
+                for item in stride(from: 0, to: rows.numberOfItems(inSection: section), by: size == .accessibility5 ? 1 : 4) {
+                    places.append {
+                        rows.scrollToItem(at: IndexPath(item: item, section: section), at: .centeredVertically, animated: false)
+                    }
+                }
+            }
+        } else {
+            let top = -list.adjustedContentInset.top
+            for y in stride(from: top, to: max(list.contentSize.height, top + 1), by: screen.height / 4) {
+                places.append { list.setContentOffset(CGPoint(x: 0, y: y), animated: false) }
+            }
+        }
+        for place in places {
+            place()
             window.layoutIfNeeded()
             try await Task.sleep(for: .milliseconds(60))
             let image = UIGraphicsImageRenderer(size: screen, format: format).image { _ in
                 window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
             }
             screens.append(try read(image))
-            offset += screen.height / 3
-        } while offset < list.contentSize.height
+        }
 
         XCTAssertLessThanOrEqual(list.contentSize.width, screen.width, "\(name): the list is wider than the screen")
         let shown = screens.map(plain)
