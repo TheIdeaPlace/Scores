@@ -55,6 +55,7 @@ struct UserGuideView: View {
                     Text("Five tabs appear along the bottom of each sport screen:")
                     BulletPoint("**Scores** — games for the selected date, grouped by status")
                     BulletPoint("**Standings** — division or conference table. For MLB, a Divisions / Wild Card control at the top switches to the playoff picture: each league's three division leaders, then the wild card race in MLB's official order, with the teams currently holding a spot marked \"Wild card 1, 2, 3\".")
+                    BulletPoint("**Playoff Picture** — in the NFL's Standings, a Divisions / Playoff Picture control at the top switches to the playoff race. Each conference has its headings: who's in now by seed, who's in the hunt and how far back of the 7 seed, the first-round matchups if the season ended today, and who's eliminated. A team that has clinched says so. The headings are VoiceOver headings, so the Headings rotor jumps between them. Select a team for its schedule")
                     BulletPoint("**News** — recent headlines")
                     BulletPoint("**Stats** — league statistical leaders")
                     BulletPoint("**Polls** — every poll ESPN publishes, in ESPN's order; college sports only, when available. College football has six: the College Football Playoff committee's rankings, AP, AFCA Coaches, FCS Coaches, and AFCA Division II and III, chosen from the **Poll** menu. Basketball has AP and Coaches, and hockey USCHO")

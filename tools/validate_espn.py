@@ -499,8 +499,9 @@ def division_problems(data, league):
 # What ESPN's clincher stat says about an NFL team, in ESPN's own words. The iPhone's Playoff
 # Picture reads these (Models/PlayoffPicture.swift), so a new wording has to be looked at there.
 NFL_CLINCHER_WORDS = {
+    "Clinched Division and Bye", "Clinched Division", "Clinched Wild Card", "Clinched Playoff Berth",
+    "Eliminated from Playoff Contention",
 }
-NFL_TEAMS_IN = 7
 NFL_DIVISION_WINNERS = 4
 
 
@@ -531,7 +532,8 @@ def nfl_playoff_line(teams):
 
 def nfl_playoff_problems(data):
     """What the iPhone's Playoff Picture relies on: every conference seeded 1 to 16 with no gaps,
-    the division leaders at 1 to 4, and clinch wording it knows."""
+    the division leaders at 1 to 4, and clinch wording it knows. Seeds it can't use make the
+    iPhone say the picture isn't available; wording it doesn't know is shown as ESPN writes it."""
     problems = []
     conferences = nfl_playoff_conferences(data)
     if len(conferences) != 2:

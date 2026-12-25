@@ -371,6 +371,26 @@ Venue, weather, attendance, and officials information.
 
 ## Sport-Specific Considerations
 
+### Football (NFL) — seeds and clinching in the standings
+
+In `standings?level=3`, `playoffSeed` ranks each conference 1 to 16 with the
+league's tiebreakers: division leaders 1 to 4, then everyone else. `gamesBehind`
+counts from the division leader, so games back of the last playoff spot has to
+be worked out from the records.
+
+A `clincher` stat comes only once something is settled. Its `description` says
+what; its letters mean different things in other leagues (MLB's `x` is a
+division). Seen on Dec 25, 2026 and in the finished 2025 season:
+
+- `*` Clinched Division and Bye
+- `z` Clinched Division
+- `y` Clinched Wild Card
+- `e` Eliminated from Playoff Contention
+
+The WNBA also sends `x`, Clinched Playoff Berth, which the NFL hasn't been seen
+to send. The iPhone's Playoff Picture (`Models/PlayoffPicture.swift`) reads
+these, and `tools/validate_espn.py` checks them.
+
 ### Baseball (MLB) — standings `type=` selects the view
 
 `apis/v2/.../baseball/mlb/standings` accepts a `type=` parameter that changes

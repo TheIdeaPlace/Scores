@@ -11,19 +11,27 @@ import UIKit
 struct StandingsView: View {
     let sport: Sport
     @StateObject private var viewModel = StandingsViewModel()
-    
+    /// Kept here, so switching to Divisions and back doesn't ask ESPN again.
+    @StateObject private var playoffPicture = PlayoffPictureViewModel()
+
     var body: some View {
         VStack(spacing: 0) {
-            if sport.hasWildCardStandings {
+            if StandingsMode.modes(for: sport).count > 1 {
                 modePicker
             }
-            content
+            if viewModel.mode == .playoffPicture {
+                PlayoffPictureView(sport: sport, viewModel: playoffPicture)
+            } else {
+                content
+            }
         }
         .task {
             await viewModel.fetchStandings(for: sport)
         }
         // Fetch the wild card race the first time it is asked for, not on load.
         .onChange(of: viewModel.mode) {
+            // The playoff picture loads itself, and mustn't clear what the divisions said.
+            guard sport.hasWildCardStandings else { return }
             viewModel.modeChanged()
             Task { await viewModel.loadWildCardIfNeeded(for: sport) }
         }
@@ -38,7 +46,7 @@ struct StandingsView: View {
 
     private var modePicker: some View {
         Picker("Standings view", selection: $viewModel.mode) {
-            ForEach(StandingsMode.allCases) { mode in
+            ForEach(StandingsMode.modes(for: sport)) { mode in
                 Text(mode.label).tag(mode)
             }
         }
@@ -46,8 +54,7 @@ struct StandingsView: View {
         .padding(.horizontal)
         .padding(.vertical, 8)
         .accessibilityLabel("Standings view")
-        .accessibilityHint("Divisions shows each division separately. "
-                           + "Wild Card shows the division leaders and the wild card race for each league.")
+        .accessibilityHint(StandingsMode.hint(for: sport))
     }
 
     private var emptyText: String {

@@ -259,6 +259,52 @@ class TestStandings:
         data = {"children": [{"name": "C", "children": divisions}]}
         assert v.division_problems(data, league("NFL")) == []
 
+    def test_the_nfls_seeds_give_a_playoff_picture(self):
+        data = load("standings_NFL_divisions.json")
+        assert v.nfl_playoff_problems(data) == []
+        afc = v.nfl_playoff_conferences(data)[0][1]
+        assert v.nfl_playoff_line(afc).startswith("1 BUF 7-1, 2 DEN 7-2, 3 JAX 6-2, 4 PIT 6-2, 5 KC 6-2")
+
+    def test_the_playoff_picture_grid_is_what_the_validator_accepts(self):
+        with open(os.path.join(FIXTURES, "..", "playoff_picture_grid.json"), encoding="utf-8") as f:
+            grid = json.load(f)
+        for case in grid["cases"]:
+            assert v.nfl_playoff_problems(case["data"]) == [], case["about"]
+        assert "1 BUF 12-2 [z: Clinched Division], 2 DEN 11-3," in v.nfl_playoff_line(
+            v.nfl_playoff_conferences(grid["cases"][0]["data"])[0][1])
+
+    def test_seeds_and_clinch_words_the_playoff_picture_cannot_use(self):
+        def changed(abbreviation, change):
+            data = copy.deepcopy(load("standings_NFL_divisions.json"))
+            for entry in v.standings_entries(data):
+                if entry["team"]["abbreviation"] == abbreviation:
+                    change(entry["stats"])
+            return v.nfl_playoff_problems(data)
+
+        def reseed(seed):
+            return lambda stats: next(s for s in stats if s["name"] == "playoffSeed").update(value=seed)
+
+        def clinch(words):
+            return lambda stats: stats.append({"name": "clincher", "displayValue": "q", "description": words})
+
+        assert "American Football Conference: seeds are" in changed("BUF", reseed(2))[0]
+        assert changed("KC", clinch("Clinched Something")) == [
+            "KC: clincher 'q' says 'Clinched Something', which the iPhone doesn't know"]
+        assert changed("KC", clinch("Clinched Playoff Berth")) == []
+
+    def test_a_wild_card_among_the_top_four_seeds_is_a_problem(self):
+        data = copy.deepcopy(load("standings_NFL_divisions.json"))
+        for entry in v.standings_entries(data):
+            swap = {"PIT": 5, "KC": 4}.get(entry["team"]["abbreviation"])
+            if swap:
+                next(s for s in entry["stats"] if s["name"] == "playoffSeed")["value"] = swap
+        assert v.nfl_playoff_problems(data) == [
+            "American Football Conference: seeds 1 to 4 come from ['AFC East', 'AFC South', 'AFC West'], "
+            "not one from each division"]
+
+    def test_conferences_only_gives_no_division_winners(self):
+        assert v.nfl_playoff_problems(load("standings_NFL.json"))
+
     def test_other_leagues_have_no_division_rule(self):
         assert v.division_problems(load("standings_WNBA.json"), league("WNBA")) == []
 

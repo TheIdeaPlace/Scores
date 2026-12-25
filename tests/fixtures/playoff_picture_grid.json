@@ -1,0 +1,997 @@
+{
+ "about": "The NFL's Playoff Picture on the iPhone (Models/PlayoffPicture.swift). Windows doesn't have it yet; if it gets one, this holds both. The teams, records, seeds and clinch wording are what tools/validate_espn.py reported ESPN sending on the date each case names, cut to the stats the picture reads.",
+ "cases": [
+  {
+   "about": "Dec 25, 2026, week 16 under way: clinched divisions, eliminated teams, a team level with the 7 seed, ties",
+   "data": {
+    "name": "National Football League",
+    "children": [
+     {
+      "name": "American Football Conference",
+      "children": [
+       {
+        "name": "AFC East",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "2", "name": "Bills", "abbreviation": "BUF", "displayName": "Buffalo Bills"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 12, "displayValue": "12"},
+            {"name": "losses", "type": "losses", "value": 2, "displayValue": "2"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 1, "displayValue": "1"},
+            {"name": "overall", "type": "total", "displayValue": "12-2"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "17", "name": "Patriots", "abbreviation": "NE", "displayName": "New England Patriots"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 7, "displayValue": "7"},
+            {"name": "overall", "type": "total", "displayValue": "8-6"}
+           ]
+          },
+          {
+           "team": {"id": "20", "name": "Jets", "abbreviation": "NYJ", "displayName": "New York Jets"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 11, "displayValue": "11"},
+            {"name": "overall", "type": "total", "displayValue": "5-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "15", "name": "Dolphins", "abbreviation": "MIA", "displayName": "Miami Dolphins"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 1, "displayValue": "1"},
+            {"name": "losses", "type": "losses", "value": 13, "displayValue": "13"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 16, "displayValue": "16"},
+            {"name": "overall", "type": "total", "displayValue": "1-13"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC North",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "4", "name": "Bengals", "abbreviation": "CIN", "displayName": "Cincinnati Bengals"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 4, "displayValue": "4"},
+            {"name": "overall", "type": "total", "displayValue": "9-5"}
+           ]
+          },
+          {
+           "team": {"id": "23", "name": "Steelers", "abbreviation": "PIT", "displayName": "Pittsburgh Steelers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 6, "displayValue": "6"},
+            {"name": "overall", "type": "total", "displayValue": "8-5-1"}
+           ]
+          },
+          {
+           "team": {"id": "5", "name": "Browns", "abbreviation": "CLE", "displayName": "Cleveland Browns"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 8, "displayValue": "8"},
+            {"name": "overall", "type": "total", "displayValue": "8-6"}
+           ]
+          },
+          {
+           "team": {"id": "33", "name": "Ravens", "abbreviation": "BAL", "displayName": "Baltimore Ravens"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 12, "displayValue": "12"},
+            {"name": "overall", "type": "total", "displayValue": "4-9-1"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC South",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "30", "name": "Jaguars", "abbreviation": "JAX", "displayName": "Jacksonville Jaguars"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 10, "displayValue": "10"},
+            {"name": "losses", "type": "losses", "value": 4, "displayValue": "4"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 3, "displayValue": "3"},
+            {"name": "overall", "type": "total", "displayValue": "10-4"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "34", "name": "Texans", "abbreviation": "HOU", "displayName": "Houston Texans"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 6, "displayValue": "6"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 9, "displayValue": "9"},
+            {"name": "overall", "type": "total", "displayValue": "6-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "11", "name": "Colts", "abbreviation": "IND", "displayName": "Indianapolis Colts"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 10, "displayValue": "10"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 13, "displayValue": "13"},
+            {"name": "overall", "type": "total", "displayValue": "4-10"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "10", "name": "Titans", "abbreviation": "TEN", "displayName": "Tennessee Titans"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 3, "displayValue": "3"},
+            {"name": "losses", "type": "losses", "value": 11, "displayValue": "11"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 14, "displayValue": "14"},
+            {"name": "overall", "type": "total", "displayValue": "3-11"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC West",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "7", "name": "Broncos", "abbreviation": "DEN", "displayName": "Denver Broncos"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 2, "displayValue": "2"},
+            {"name": "overall", "type": "total", "displayValue": "11-3"}
+           ]
+          },
+          {
+           "team": {"id": "12", "name": "Chiefs", "abbreviation": "KC", "displayName": "Kansas City Chiefs"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 5, "displayValue": "5"},
+            {"name": "overall", "type": "total", "displayValue": "9-5"}
+           ]
+          },
+          {
+           "team": {"id": "13", "name": "Raiders", "abbreviation": "LV", "displayName": "Las Vegas Raiders"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 10, "displayValue": "10"},
+            {"name": "overall", "type": "total", "displayValue": "5-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "24", "name": "Chargers", "abbreviation": "LAC", "displayName": "Los Angeles Chargers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 2, "displayValue": "2"},
+            {"name": "losses", "type": "losses", "value": 12, "displayValue": "12"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 15, "displayValue": "15"},
+            {"name": "overall", "type": "total", "displayValue": "2-12"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "National Football Conference",
+      "children": [
+       {
+        "name": "NFC East",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "19", "name": "Giants", "abbreviation": "NYG", "displayName": "New York Giants"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 3, "displayValue": "3"},
+            {"name": "overall", "type": "total", "displayValue": "8-5-1"}
+           ]
+          },
+          {
+           "team": {"id": "28", "name": "Commanders", "abbreviation": "WSH", "displayName": "Washington Commanders"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 6, "displayValue": "6"},
+            {"name": "losses", "type": "losses", "value": 7, "displayValue": "7"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 10, "displayValue": "10"},
+            {"name": "overall", "type": "total", "displayValue": "6-7-1"}
+           ]
+          },
+          {
+           "team": {"id": "6", "name": "Cowboys", "abbreviation": "DAL", "displayName": "Dallas Cowboys"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 12, "displayValue": "12"},
+            {"name": "overall", "type": "total", "displayValue": "5-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "21", "name": "Eagles", "abbreviation": "PHI", "displayName": "Philadelphia Eagles"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 11, "displayValue": "11"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 16, "displayValue": "16"},
+            {"name": "overall", "type": "total", "displayValue": "4-11"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC North",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "3", "name": "Bears", "abbreviation": "CHI", "displayName": "Chicago Bears"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 2, "displayValue": "2"},
+            {"name": "overall", "type": "total", "displayValue": "11-3"}
+           ]
+          },
+          {
+           "team": {"id": "8", "name": "Lions", "abbreviation": "DET", "displayName": "Detroit Lions"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 5, "displayValue": "5"},
+            {"name": "overall", "type": "total", "displayValue": "11-3"}
+           ]
+          },
+          {
+           "team": {"id": "16", "name": "Vikings", "abbreviation": "MIN", "displayName": "Minnesota Vikings"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 10, "displayValue": "10"},
+            {"name": "losses", "type": "losses", "value": 4, "displayValue": "4"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 6, "displayValue": "6"},
+            {"name": "overall", "type": "total", "displayValue": "10-4"}
+           ]
+          },
+          {
+           "team": {"id": "9", "name": "Packers", "abbreviation": "GB", "displayName": "Green Bay Packers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 9, "displayValue": "9"},
+            {"name": "overall", "type": "total", "displayValue": "8-6"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC South",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "29", "name": "Panthers", "abbreviation": "CAR", "displayName": "Carolina Panthers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 4, "displayValue": "4"},
+            {"name": "overall", "type": "total", "displayValue": "8-6"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "27", "name": "Buccaneers", "abbreviation": "TB", "displayName": "Tampa Bay Buccaneers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 11, "displayValue": "11"},
+            {"name": "overall", "type": "total", "displayValue": "5-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "1", "name": "Falcons", "abbreviation": "ATL", "displayName": "Atlanta Falcons"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 10, "displayValue": "10"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 13, "displayValue": "13"},
+            {"name": "overall", "type": "total", "displayValue": "4-10"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "18", "name": "Saints", "abbreviation": "NO", "displayName": "New Orleans Saints"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 10, "displayValue": "10"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 15, "displayValue": "15"},
+            {"name": "overall", "type": "total", "displayValue": "4-10"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC West",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "25", "name": "49ers", "abbreviation": "SF", "displayName": "San Francisco 49ers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 13, "displayValue": "13"},
+            {"name": "losses", "type": "losses", "value": 1, "displayValue": "1"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 1, "displayValue": "1"},
+            {"name": "overall", "type": "total", "displayValue": "13-1"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "26", "name": "Seahawks", "abbreviation": "SEA", "displayName": "Seattle Seahawks"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 7, "displayValue": "7"},
+            {"name": "overall", "type": "total", "displayValue": "9-5"}
+           ]
+          },
+          {
+           "team": {"id": "14", "name": "Rams", "abbreviation": "LAR", "displayName": "Los Angeles Rams"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 8, "displayValue": "8"},
+            {"name": "overall", "type": "total", "displayValue": "8-6"}
+           ]
+          },
+          {
+           "team": {"id": "22", "name": "Cardinals", "abbreviation": "ARI", "displayName": "Arizona Cardinals"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 10, "displayValue": "10"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 14, "displayValue": "14"},
+            {"name": "overall", "type": "total", "displayValue": "4-10"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "sections": [
+    {
+     "heading": "AFC: In now, 7 teams",
+     "spoken": [
+      "1 seed, Buffalo Bills, 12-2, AFC East leader, clinched the division",
+      "2 seed, Denver Broncos, 11-3, AFC West leader",
+      "3 seed, Jacksonville Jaguars, 10-4, AFC South leader, clinched the division",
+      "4 seed, Cincinnati Bengals, 9-5, AFC North leader",
+      "5 seed, Kansas City Chiefs, 9-5, Wild card",
+      "6 seed, Pittsburgh Steelers, 8-5-1, Wild card",
+      "7 seed, New England Patriots, 8-6, Wild card"
+     ]
+    },
+    {
+     "heading": "AFC: In the hunt, 1 team",
+     "spoken": [
+      "Cleveland Browns, 8-6, Same record as the 7 seed, behind on tiebreakers"
+     ]
+    },
+    {
+     "heading": "AFC: If the season ended today",
+     "spoken": [
+      "First-round bye: 1 seed Buffalo Bills",
+      "7 seed New England Patriots at 2 seed Denver Broncos",
+      "6 seed Pittsburgh Steelers at 3 seed Jacksonville Jaguars",
+      "5 seed Kansas City Chiefs at 4 seed Cincinnati Bengals"
+     ]
+    },
+    {
+     "heading": "AFC: Eliminated, 8 teams",
+     "spoken": [
+      "Houston Texans, 6-9, Eliminated",
+      "Las Vegas Raiders, 5-9, Eliminated",
+      "New York Jets, 5-9, Eliminated",
+      "Baltimore Ravens, 4-9-1, Eliminated",
+      "Indianapolis Colts, 4-10, Eliminated",
+      "Tennessee Titans, 3-11, Eliminated",
+      "Los Angeles Chargers, 2-12, Eliminated",
+      "Miami Dolphins, 1-13, Eliminated"
+     ]
+    },
+    {
+     "heading": "NFC: In now, 7 teams",
+     "spoken": [
+      "1 seed, San Francisco 49ers, 13-1, NFC West leader, clinched the division",
+      "2 seed, Chicago Bears, 11-3, NFC North leader",
+      "3 seed, New York Giants, 8-5-1, NFC East leader",
+      "4 seed, Carolina Panthers, 8-6, NFC South leader, clinched the division",
+      "5 seed, Detroit Lions, 11-3, Wild card",
+      "6 seed, Minnesota Vikings, 10-4, Wild card",
+      "7 seed, Seattle Seahawks, 9-5, Wild card"
+     ]
+    },
+    {
+     "heading": "NFC: In the hunt, 3 teams",
+     "spoken": [
+      "Los Angeles Rams, 8-6, 1 game back of the 7 seed",
+      "Green Bay Packers, 8-6, 1 game back of the 7 seed",
+      "Washington Commanders, 6-7-1, 2.5 games back of the 7 seed"
+     ]
+    },
+    {
+     "heading": "NFC: If the season ended today",
+     "spoken": [
+      "First-round bye: 1 seed San Francisco 49ers",
+      "7 seed Seattle Seahawks at 2 seed Chicago Bears",
+      "6 seed Minnesota Vikings at 3 seed New York Giants",
+      "5 seed Detroit Lions at 4 seed Carolina Panthers"
+     ]
+    },
+    {
+     "heading": "NFC: Eliminated, 6 teams",
+     "spoken": [
+      "Tampa Bay Buccaneers, 5-9, Eliminated",
+      "Dallas Cowboys, 5-9, Eliminated",
+      "Atlanta Falcons, 4-10, Eliminated",
+      "Arizona Cardinals, 4-10, Eliminated",
+      "New Orleans Saints, 4-10, Eliminated",
+      "Philadelphia Eagles, 4-11, Eliminated"
+     ]
+    }
+   ]
+  },
+  {
+   "about": "The finished 2025 season: every kind of clinch but a plain playoff berth, and 17 games each",
+   "data": {
+    "name": "National Football League",
+    "children": [
+     {
+      "name": "American Football Conference",
+      "children": [
+       {
+        "name": "AFC East",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "17", "name": "Patriots", "abbreviation": "NE", "displayName": "New England Patriots"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 14, "displayValue": "14"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 2, "displayValue": "2"},
+            {"name": "overall", "type": "total", "displayValue": "14-3"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "2", "name": "Bills", "abbreviation": "BUF", "displayName": "Buffalo Bills"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 12, "displayValue": "12"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 6, "displayValue": "6"},
+            {"name": "overall", "type": "total", "displayValue": "12-5"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "15", "name": "Dolphins", "abbreviation": "MIA", "displayName": "Miami Dolphins"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 7, "displayValue": "7"},
+            {"name": "losses", "type": "losses", "value": 10, "displayValue": "10"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 10, "displayValue": "10"},
+            {"name": "overall", "type": "total", "displayValue": "7-10"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "20", "name": "Jets", "abbreviation": "NYJ", "displayName": "New York Jets"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 3, "displayValue": "3"},
+            {"name": "losses", "type": "losses", "value": 14, "displayValue": "14"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 15, "displayValue": "15"},
+            {"name": "overall", "type": "total", "displayValue": "3-14"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC North",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "23", "name": "Steelers", "abbreviation": "PIT", "displayName": "Pittsburgh Steelers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 10, "displayValue": "10"},
+            {"name": "losses", "type": "losses", "value": 7, "displayValue": "7"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 4, "displayValue": "4"},
+            {"name": "overall", "type": "total", "displayValue": "10-7"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "33", "name": "Ravens", "abbreviation": "BAL", "displayName": "Baltimore Ravens"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 9, "displayValue": "9"},
+            {"name": "overall", "type": "total", "displayValue": "8-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "4", "name": "Bengals", "abbreviation": "CIN", "displayName": "Cincinnati Bengals"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 6, "displayValue": "6"},
+            {"name": "losses", "type": "losses", "value": 11, "displayValue": "11"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 11, "displayValue": "11"},
+            {"name": "overall", "type": "total", "displayValue": "6-11"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "5", "name": "Browns", "abbreviation": "CLE", "displayName": "Cleveland Browns"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 12, "displayValue": "12"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 13, "displayValue": "13"},
+            {"name": "overall", "type": "total", "displayValue": "5-12"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC South",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "30", "name": "Jaguars", "abbreviation": "JAX", "displayName": "Jacksonville Jaguars"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 13, "displayValue": "13"},
+            {"name": "losses", "type": "losses", "value": 4, "displayValue": "4"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 3, "displayValue": "3"},
+            {"name": "overall", "type": "total", "displayValue": "13-4"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "34", "name": "Texans", "abbreviation": "HOU", "displayName": "Houston Texans"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 12, "displayValue": "12"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 5, "displayValue": "5"},
+            {"name": "overall", "type": "total", "displayValue": "12-5"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "11", "name": "Colts", "abbreviation": "IND", "displayName": "Indianapolis Colts"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 8, "displayValue": "8"},
+            {"name": "overall", "type": "total", "displayValue": "8-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "10", "name": "Titans", "abbreviation": "TEN", "displayName": "Tennessee Titans"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 3, "displayValue": "3"},
+            {"name": "losses", "type": "losses", "value": 14, "displayValue": "14"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 16, "displayValue": "16"},
+            {"name": "overall", "type": "total", "displayValue": "3-14"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "AFC West",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "7", "name": "Broncos", "abbreviation": "DEN", "displayName": "Denver Broncos"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 14, "displayValue": "14"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 1, "displayValue": "1"},
+            {"name": "overall", "type": "total", "displayValue": "14-3"},
+            {"name": "clincher", "type": "clincher", "displayValue": "*", "description": "Clinched Division and Bye"}
+           ]
+          },
+          {
+           "team": {"id": "24", "name": "Chargers", "abbreviation": "LAC", "displayName": "Los Angeles Chargers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 7, "displayValue": "7"},
+            {"name": "overall", "type": "total", "displayValue": "11-6"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "12", "name": "Chiefs", "abbreviation": "KC", "displayName": "Kansas City Chiefs"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 6, "displayValue": "6"},
+            {"name": "losses", "type": "losses", "value": 11, "displayValue": "11"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 12, "displayValue": "12"},
+            {"name": "overall", "type": "total", "displayValue": "6-11"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "13", "name": "Raiders", "abbreviation": "LV", "displayName": "Las Vegas Raiders"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 3, "displayValue": "3"},
+            {"name": "losses", "type": "losses", "value": 14, "displayValue": "14"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 14, "displayValue": "14"},
+            {"name": "overall", "type": "total", "displayValue": "3-14"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "name": "National Football Conference",
+      "children": [
+       {
+        "name": "NFC East",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "21", "name": "Eagles", "abbreviation": "PHI", "displayName": "Philadelphia Eagles"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 3, "displayValue": "3"},
+            {"name": "overall", "type": "total", "displayValue": "11-6"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "6", "name": "Cowboys", "abbreviation": "DAL", "displayName": "Dallas Cowboys"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 7, "displayValue": "7"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 12, "displayValue": "12"},
+            {"name": "overall", "type": "total", "displayValue": "7-9-1"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "28", "name": "Commanders", "abbreviation": "WSH", "displayName": "Washington Commanders"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 5, "displayValue": "5"},
+            {"name": "losses", "type": "losses", "value": 12, "displayValue": "12"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 14, "displayValue": "14"},
+            {"name": "overall", "type": "total", "displayValue": "5-12"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "19", "name": "Giants", "abbreviation": "NYG", "displayName": "New York Giants"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 4, "displayValue": "4"},
+            {"name": "losses", "type": "losses", "value": 13, "displayValue": "13"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 15, "displayValue": "15"},
+            {"name": "overall", "type": "total", "displayValue": "4-13"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC North",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "3", "name": "Bears", "abbreviation": "CHI", "displayName": "Chicago Bears"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 11, "displayValue": "11"},
+            {"name": "losses", "type": "losses", "value": 6, "displayValue": "6"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 2, "displayValue": "2"},
+            {"name": "overall", "type": "total", "displayValue": "11-6"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "9", "name": "Packers", "abbreviation": "GB", "displayName": "Green Bay Packers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 7, "displayValue": "7"},
+            {"name": "ties", "type": "ties", "value": 1, "displayValue": "1"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 7, "displayValue": "7"},
+            {"name": "overall", "type": "total", "displayValue": "9-7-1"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "16", "name": "Vikings", "abbreviation": "MIN", "displayName": "Minnesota Vikings"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 8, "displayValue": "8"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 8, "displayValue": "8"},
+            {"name": "overall", "type": "total", "displayValue": "9-8"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "8", "name": "Lions", "abbreviation": "DET", "displayName": "Detroit Lions"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 9, "displayValue": "9"},
+            {"name": "losses", "type": "losses", "value": 8, "displayValue": "8"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 9, "displayValue": "9"},
+            {"name": "overall", "type": "total", "displayValue": "9-8"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC South",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "29", "name": "Panthers", "abbreviation": "CAR", "displayName": "Carolina Panthers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 4, "displayValue": "4"},
+            {"name": "overall", "type": "total", "displayValue": "8-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "z", "description": "Clinched Division"}
+           ]
+          },
+          {
+           "team": {"id": "27", "name": "Buccaneers", "abbreviation": "TB", "displayName": "Tampa Bay Buccaneers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 10, "displayValue": "10"},
+            {"name": "overall", "type": "total", "displayValue": "8-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "1", "name": "Falcons", "abbreviation": "ATL", "displayName": "Atlanta Falcons"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 8, "displayValue": "8"},
+            {"name": "losses", "type": "losses", "value": 9, "displayValue": "9"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 11, "displayValue": "11"},
+            {"name": "overall", "type": "total", "displayValue": "8-9"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          },
+          {
+           "team": {"id": "18", "name": "Saints", "abbreviation": "NO", "displayName": "New Orleans Saints"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 6, "displayValue": "6"},
+            {"name": "losses", "type": "losses", "value": 11, "displayValue": "11"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 13, "displayValue": "13"},
+            {"name": "overall", "type": "total", "displayValue": "6-11"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "name": "NFC West",
+        "standings": {
+         "entries": [
+          {
+           "team": {"id": "26", "name": "Seahawks", "abbreviation": "SEA", "displayName": "Seattle Seahawks"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 14, "displayValue": "14"},
+            {"name": "losses", "type": "losses", "value": 3, "displayValue": "3"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 1, "displayValue": "1"},
+            {"name": "overall", "type": "total", "displayValue": "14-3"},
+            {"name": "clincher", "type": "clincher", "displayValue": "*", "description": "Clinched Division and Bye"}
+           ]
+          },
+          {
+           "team": {"id": "14", "name": "Rams", "abbreviation": "LAR", "displayName": "Los Angeles Rams"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 12, "displayValue": "12"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 5, "displayValue": "5"},
+            {"name": "overall", "type": "total", "displayValue": "12-5"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "25", "name": "49ers", "abbreviation": "SF", "displayName": "San Francisco 49ers"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 12, "displayValue": "12"},
+            {"name": "losses", "type": "losses", "value": 5, "displayValue": "5"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 6, "displayValue": "6"},
+            {"name": "overall", "type": "total", "displayValue": "12-5"},
+            {"name": "clincher", "type": "clincher", "displayValue": "y", "description": "Clinched Wild Card"}
+           ]
+          },
+          {
+           "team": {"id": "22", "name": "Cardinals", "abbreviation": "ARI", "displayName": "Arizona Cardinals"},
+           "stats": [
+            {"name": "wins", "type": "wins", "value": 3, "displayValue": "3"},
+            {"name": "losses", "type": "losses", "value": 14, "displayValue": "14"},
+            {"name": "ties", "type": "ties", "value": 0, "displayValue": "0"},
+            {"name": "playoffSeed", "type": "playoffseed", "value": 16, "displayValue": "16"},
+            {"name": "overall", "type": "total", "displayValue": "3-14"},
+            {"name": "clincher", "type": "clincher", "displayValue": "e", "description": "Eliminated from Playoff Contention"}
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "sections": [
+    {
+     "heading": "AFC: In the playoffs, 7 teams",
+     "spoken": [
+      "1 seed, Denver Broncos, 14-3, AFC West winner",
+      "2 seed, New England Patriots, 14-3, AFC East winner",
+      "3 seed, Jacksonville Jaguars, 13-4, AFC South winner",
+      "4 seed, Pittsburgh Steelers, 10-7, AFC North winner",
+      "5 seed, Houston Texans, 12-5, Wild card",
+      "6 seed, Buffalo Bills, 12-5, Wild card",
+      "7 seed, Los Angeles Chargers, 11-6, Wild card"
+     ]
+    },
+    {
+     "heading": "AFC: First round",
+     "spoken": [
+      "First-round bye: 1 seed Denver Broncos",
+      "7 seed Los Angeles Chargers at 2 seed New England Patriots",
+      "6 seed Buffalo Bills at 3 seed Jacksonville Jaguars",
+      "5 seed Houston Texans at 4 seed Pittsburgh Steelers"
+     ]
+    },
+    {
+     "heading": "AFC: Missed the playoffs, 9 teams",
+     "spoken": [
+      "Indianapolis Colts, 8-9, Missed the playoffs",
+      "Baltimore Ravens, 8-9, Missed the playoffs",
+      "Miami Dolphins, 7-10, Missed the playoffs",
+      "Cincinnati Bengals, 6-11, Missed the playoffs",
+      "Kansas City Chiefs, 6-11, Missed the playoffs",
+      "Cleveland Browns, 5-12, Missed the playoffs",
+      "Las Vegas Raiders, 3-14, Missed the playoffs",
+      "New York Jets, 3-14, Missed the playoffs",
+      "Tennessee Titans, 3-14, Missed the playoffs"
+     ]
+    },
+    {
+     "heading": "NFC: In the playoffs, 7 teams",
+     "spoken": [
+      "1 seed, Seattle Seahawks, 14-3, NFC West winner",
+      "2 seed, Chicago Bears, 11-6, NFC North winner",
+      "3 seed, Philadelphia Eagles, 11-6, NFC East winner",
+      "4 seed, Carolina Panthers, 8-9, NFC South winner",
+      "5 seed, Los Angeles Rams, 12-5, Wild card",
+      "6 seed, San Francisco 49ers, 12-5, Wild card",
+      "7 seed, Green Bay Packers, 9-7-1, Wild card"
+     ]
+    },
+    {
+     "heading": "NFC: First round",
+     "spoken": [
+      "First-round bye: 1 seed Seattle Seahawks",
+      "7 seed Green Bay Packers at 2 seed Chicago Bears",
+      "6 seed San Francisco 49ers at 3 seed Philadelphia Eagles",
+      "5 seed Los Angeles Rams at 4 seed Carolina Panthers"
+     ]
+    },
+    {
+     "heading": "NFC: Missed the playoffs, 9 teams",
+     "spoken": [
+      "Minnesota Vikings, 9-8, Missed the playoffs",
+      "Detroit Lions, 9-8, Missed the playoffs",
+      "Tampa Bay Buccaneers, 8-9, Missed the playoffs",
+      "Atlanta Falcons, 8-9, Missed the playoffs",
+      "Dallas Cowboys, 7-9-1, Missed the playoffs",
+      "New Orleans Saints, 6-11, Missed the playoffs",
+      "Washington Commanders, 5-12, Missed the playoffs",
+      "New York Giants, 4-13, Missed the playoffs",
+      "Arizona Cardinals, 3-14, Missed the playoffs"
+     ]
+    }
+   ]
+  }
+ ]
+}
