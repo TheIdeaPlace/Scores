@@ -524,6 +524,18 @@ class ESPNAPIService {
         }
     }
 
+    /// The NFL's playoff race, from the same request as its divisions. ESPN seeds the teams and
+    /// says who has clinched; an answer that can't give a whole picture throws, so it never
+    /// reads as an empty one.
+    func fetchPlayoffPicture(for sport: Sport) async throws -> PlayoffPicture.Outcome {
+        guard sport.hasPlayoffPicture, let url = URL(string: standingsURLString(for: sport)) else {
+            throw APIError.invalidURL
+        }
+        let answer = try await standingsPayload(from: url)
+        if answer.childrenUnreadable { throw APIError.invalidResponse }
+        return try PlayoffPicture.read(answer.root)
+    }
+
     private func standingsPayload(from url: URL) async throws -> APIStandingsResponse {
         let (data, response) = try await session.data(from: url)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {

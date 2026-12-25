@@ -168,6 +168,10 @@ enum Sport: String, CaseIterable, Identifiable, Codable {
     /// MLB only: ESPN's standings have its wild card race, with `type=1`, as on Windows.
     var hasWildCardStandings: Bool { self == .mlb }
 
+    /// True where the standings screen offers a Divisions / Playoff Picture toggle. NFL only:
+    /// `PlayoffPicture` knows its seven seeds and first round, and no other league's.
+    var hasPlayoffPicture: Bool { self == .nfl }
+
     /// True for World Cup hub cases.
     var isWorldCup: Bool {
         self == .worldCup || self == .worldCupWomens

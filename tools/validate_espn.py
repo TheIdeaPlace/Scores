@@ -496,6 +496,65 @@ def division_problems(data, league):
     return problems
 
 
+# What ESPN's clincher stat says about an NFL team, in ESPN's own words. The iPhone's Playoff
+# Picture reads these (Models/PlayoffPicture.swift), so a new wording has to be looked at there.
+NFL_CLINCHER_WORDS = {
+    "Clinched Division and Bye", "Clinched Division", "Clinched Wild Card", "Clinched Playoff Berth",
+    "Eliminated from Playoff Contention",
+}
+NFL_DIVISION_WINNERS = 4
+
+
+def _stat(entry, name):
+    return next((s for s in entry.get("stats") or [] if s.get("name") == name), {})
+
+
+def nfl_playoff_conferences(data):
+    """[(conference, [(seed, division, entry)] by seed)] from the NFL's level=3 answer."""
+    conferences = {}
+    for group in division_standings.division_groups(data):
+        for entry in group["entries"]:
+            seed = _stat(entry, "playoffSeed").get("value")
+            seed = int(seed) if isinstance(seed, (int, float)) else 0
+            conferences.setdefault(group["conference"], []).append((seed, group["name"], entry))
+    return [(name, sorted(teams, key=lambda t: t[0])) for name, teams in conferences.items()]
+
+
+def nfl_playoff_line(teams):
+    """A conference as one line: seed, team, record and ESPN's clinch word, if it has one."""
+    parts = []
+    for seed, _, entry in teams:
+        clinch = _stat(entry, "clincher")
+        said = f" [{clinch.get('displayValue')}: {clinch.get('description')}]" if clinch else ""
+        parts.append(f"{seed} {(entry.get('team') or {}).get('abbreviation')} {overall_record(entry)}{said}")
+    return ", ".join(parts)
+
+
+def nfl_playoff_problems(data):
+    """What the iPhone's Playoff Picture relies on: every conference seeded 1 to 16 with no gaps,
+    the division leaders at 1 to 4, and clinch wording it knows. Seeds it can't use make the
+    iPhone say the picture isn't available; wording it doesn't know is shown as ESPN writes it."""
+    problems = []
+    conferences = nfl_playoff_conferences(data)
+    if len(conferences) != 2:
+        problems.append(f"{len(conferences)} conferences: {[name for name, _ in conferences]}")
+    for name, teams in conferences:
+        seeds = [seed for seed, _, _ in teams]
+        if seeds != list(range(1, 17)):
+            problems.append(f"{name}: seeds are {seeds}, not 1 to 16")
+            continue
+        winners = {division for _, division, _ in teams[:NFL_DIVISION_WINNERS]}
+        if len(winners) != NFL_DIVISION_WINNERS:
+            problems.append(f"{name}: seeds 1 to 4 come from {sorted(winners)}, not one from each division")
+        for _, _, entry in teams:
+            clinch = _stat(entry, "clincher")
+            if clinch and clinch.get("description") not in NFL_CLINCHER_WORDS:
+                problems.append(f"{(entry.get('team') or {}).get('abbreviation')}: clincher "
+                                f"{clinch.get('displayValue')!r} says {clinch.get('description')!r}, "
+                                "which the iPhone doesn't know")
+    return problems
+
+
 def _float_or_none(text):
     try:
         return float(text)
@@ -1137,6 +1196,33 @@ def check_standings(http, report, league, in_season):
         report.fail(league.key, "App: standings", f"a conference is named {sorted(divisions & set(league.standings_groupings))}")
     else:
         report.ok(league.key, "App: standings", f"{len(rows)} teams, every record matches ESPN's")
+
+
+def check_nfl_playoff_picture(http, report, league):
+    """This season's seeds, and last season's finished ones: ESPN sends the clincher only once a
+    team has clinched or is out, so before December only last season has any."""
+    base = f"{STANDINGS}/{league.path}/standings?{league.standings_params}"
+    url, last_year = base, None
+    for label in ("Playoff Picture (iPhone)", "Playoff Picture, last season (iPhone)"):
+        if last_year is not None:
+            url = f"{base}&season={last_year}"
+        status, data = http.get(url)
+        if status != 200 or not isinstance(data, dict):
+            report.fail(league.key, label, f"got {status}", url)
+            return
+        conferences = nfl_playoff_conferences(data)
+        records = [parse_record(overall_record(e) or "") for _, teams in conferences for _, _, e in teams]
+        preseason = any((n.get("standings") or {}).get("seasonType") == 1 for n in _standing_nodes(data))
+        if preseason or not any(r and sum(r) for r in records):
+            report.warn(league.key, label, "no regular season games played, so there's no picture yet", url)
+        else:
+            lines = "; ".join(f"{name}: {nfl_playoff_line(teams)}" for name, teams in conferences)
+            problems = nfl_playoff_problems(data)
+            if problems:
+                report.fail(league.key, label, f"{first_problems(problems)}. ESPN has {lines}", url)
+            else:
+                report.ok(league.key, label, lines, url)
+        last_year = ((data.get("season") or {}).get("year") or datetime.now(timezone.utc).year) - 1
 
 
 def soccer_table_problems(entries, rows):
@@ -1947,6 +2033,8 @@ def check_league(http, league):
             if chosen:
                 check_app_game(report, league, *chosen)
         check_standings(http, report, league, in_season)
+        if league.key == "NFL":
+            check_nfl_playoff_picture(http, report, league)
         if event:
             check_team_hub(http, report, league, event, in_season)
         check_news(http, report, league)

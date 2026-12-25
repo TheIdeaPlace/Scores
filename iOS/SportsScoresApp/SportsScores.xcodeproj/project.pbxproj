@@ -24,9 +24,13 @@
 		7E57A00000000000000000D3 /* GolfGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000000D2 /* GolfGridTests.swift */; };
 		7E57A00000000000000000E1 /* ViewModeDefaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000000E0 /* ViewModeDefaultTests.swift */; };
 		7E57B0E1500000000000000B /* Postseason.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57B0E1500000000000000A /* Postseason.swift */; };
+		7E57F1A7F000000000000001 /* PlayoffPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A7F000000000000002 /* PlayoffPicture.swift */; };
 		7E57B0E1500000000000000D /* BowlsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57B0E1500000000000000C /* BowlsViewModel.swift */; };
+		7E57F1A7F000000000000003 /* PlayoffPictureViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A7F000000000000004 /* PlayoffPictureViewModel.swift */; };
 		7E57B0E1500000000000000F /* BowlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57B0E1500000000000000E /* BowlsView.swift */; };
+		7E57F1A7F000000000000005 /* PlayoffPictureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A7F000000000000006 /* PlayoffPictureView.swift */; };
 		7E57B0E15000000000000011 /* BowlsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57B0E15000000000000010 /* BowlsTests.swift */; };
+		7E57F1A7F000000000000007 /* PlayoffPictureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A7F000000000000008 /* PlayoffPictureTests.swift */; };
 		7E57A00000000000000010A1 /* OnIce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000010A0 /* OnIce.swift */; };
 		7E57A00000000000000010A3 /* OnIceGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000010A2 /* OnIceGridTests.swift */; };
 		7E57E00000000000000188A1 /* TransactionPaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57E00000000000000188A0 /* TransactionPaging.swift */; };
@@ -207,9 +211,13 @@
 		7E57A00000000000000000D2 /* GolfGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GolfGridTests.swift; sourceTree = "<group>"; };
 		7E57A00000000000000000E0 /* ViewModeDefaultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModeDefaultTests.swift; sourceTree = "<group>"; };
 		7E57B0E1500000000000000A /* Postseason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Postseason.swift; sourceTree = "<group>"; };
+		7E57F1A7F000000000000002 /* PlayoffPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayoffPicture.swift; sourceTree = "<group>"; };
 		7E57B0E1500000000000000C /* BowlsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BowlsViewModel.swift; sourceTree = "<group>"; };
+		7E57F1A7F000000000000004 /* PlayoffPictureViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayoffPictureViewModel.swift; sourceTree = "<group>"; };
 		7E57B0E1500000000000000E /* BowlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BowlsView.swift; sourceTree = "<group>"; };
+		7E57F1A7F000000000000006 /* PlayoffPictureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayoffPictureView.swift; sourceTree = "<group>"; };
 		7E57B0E15000000000000010 /* BowlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BowlsTests.swift; sourceTree = "<group>"; };
+		7E57F1A7F000000000000008 /* PlayoffPictureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayoffPictureTests.swift; sourceTree = "<group>"; };
 		7E57A00000000000000010A0 /* OnIce.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnIce.swift; sourceTree = "<group>"; };
 		7E57A00000000000000010A2 /* OnIceGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnIceGridTests.swift; sourceTree = "<group>"; };
 		7E57E00000000000000188A0 /* TransactionPaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionPaging.swift; sourceTree = "<group>"; };
@@ -461,6 +469,7 @@
 				170934144144BFF79BD8E765 /* StatisticsViewModel.swift */,
 				7E57A0000000000000000054 /* VenuesViewModel.swift */,
 				7E57B0E1500000000000000C /* BowlsViewModel.swift */,
+				7E57F1A7F000000000000004 /* PlayoffPictureViewModel.swift */,
 				EA427D15FEA344F45E304B6A /* TeamHubViewModel.swift */,
 				915340F68BA4D0A9C2068191 /* TeamScheduleViewModel.swift */,
 				D4CA034FD639D5E5AD03DC4A /* TeamStatsViewModel.swift */,
@@ -528,6 +537,7 @@
 				89BE97DE902E6DA78B864E54 /* TheBenchView.swift */,
 				7E57A00000000000000000B4 /* GameRadioView.swift */,
 				7E57B0E1500000000000000E /* BowlsView.swift */,
+				7E57F1A7F000000000000006 /* PlayoffPictureView.swift */,
 				929F276A5AC1D12C6ED0233B /* TransactionHubView.swift */,
 				6E9DF43ABE1EF51B3B8B7384 /* TransactionListView.swift */,
 				E79BB9E6383BF4BCD75D2452 /* TransactionTeamPickerView.swift */,
@@ -581,6 +591,7 @@
 				7E57A0000000000000000050 /* LeagueVenues.swift */,
 				7E57A00000000000000000B0 /* RadioLinks.swift */,
 				7E57B0E1500000000000000A /* Postseason.swift */,
+				7E57F1A7F000000000000002 /* PlayoffPicture.swift */,
 				7E57A00000000000000010A0 /* OnIce.swift */,
 				7E57E00000000000000188A0 /* TransactionPaging.swift */,
 				7E57C19400000000000000A0 /* WinProbability.swift */,
@@ -613,6 +624,7 @@
 				7E57A00000000000000000D2 /* GolfGridTests.swift */,
 				7E57A00000000000000000E0 /* ViewModeDefaultTests.swift */,
 				7E57B0E15000000000000010 /* BowlsTests.swift */,
+				7E57F1A7F000000000000008 /* PlayoffPictureTests.swift */,
 				7E57A00000000000000010A2 /* OnIceGridTests.swift */,
 				7E57E00000000000000188A2 /* TransactionPagingGridTests.swift */,
 				7E57C19400000000000000A4 /* WinProbabilityGridTests.swift */,
@@ -756,8 +768,11 @@
 				3A293ADD2EB7355ADCAAAAF9 /* ErrorStateView.swift in Sources */,
 				7E57A00000000000000000B1 /* RadioLinks.swift in Sources */,
 				7E57B0E1500000000000000B /* Postseason.swift in Sources */,
+				7E57F1A7F000000000000001 /* PlayoffPicture.swift in Sources */,
 				7E57B0E1500000000000000D /* BowlsViewModel.swift in Sources */,
+				7E57F1A7F000000000000003 /* PlayoffPictureViewModel.swift in Sources */,
 				7E57B0E1500000000000000F /* BowlsView.swift in Sources */,
+				7E57F1A7F000000000000005 /* PlayoffPictureView.swift in Sources */,
 				7E57A00000000000000010A1 /* OnIce.swift in Sources */,
 				7E57E00000000000000188A1 /* TransactionPaging.swift in Sources */,
 				7E57C19400000000000000A1 /* WinProbability.swift in Sources */,
@@ -905,6 +920,7 @@
 				7E57A00000000000000000D3 /* GolfGridTests.swift in Sources */,
 				7E57A00000000000000000E1 /* ViewModeDefaultTests.swift in Sources */,
 				7E57B0E15000000000000011 /* BowlsTests.swift in Sources */,
+				7E57F1A7F000000000000007 /* PlayoffPictureTests.swift in Sources */,
 				7E57A00000000000000010A3 /* OnIceGridTests.swift in Sources */,
 				7E57E00000000000000188A3 /* TransactionPagingGridTests.swift in Sources */,
 				7E57C19400000000000000A5 /* WinProbabilityGridTests.swift in Sources */,

@@ -361,12 +361,18 @@ struct APIStandingsGroup: Codable {
 
     struct APIStandings: Codable {
         let entries: [APIStandingsEntry]
+        /// 1 is the preseason, 2 the regular season.
+        let seasonType: Int?
+        /// "2026"
+        let seasonDisplayName: String?
 
-        init() { entries = [] }
+        init() { entries = []; seasonType = nil; seasonDisplayName = nil }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             entries = container.lossyArray(forKey: .entries) ?? []
+            seasonType = try? container.decodeIfPresent(Int.self, forKey: .seasonType)
+            seasonDisplayName = try? container.decodeIfPresent(String.self, forKey: .seasonDisplayName)
         }
 
         struct APIStandingsEntry: Codable {
@@ -411,6 +417,8 @@ struct APIStandingsGroup: Codable {
                 let type: String?
                 let value: Double          // defaulted to 0 when ESPN omits the field
                 let displayValue: String
+                /// What the stat means in ESPN's words. The clincher's says what was clinched.
+                let description: String?
 
                 // Custom decoder: ESPN omits `value` on record-string stats like
                 // "overall" (W-L), "Home", "Road", "vs. Div.", etc.  Without
@@ -424,10 +432,11 @@ struct APIStandingsGroup: Codable {
                     self.value        = (try? c.decodeIfPresent(Double.self, forKey: .value)) ?? 0
                     // A stat with no text shouldn't drop the whole team from the table.
                     self.displayValue = (try? c.decodeIfPresent(String.self, forKey: .displayValue)) ?? ""
+                    self.description  = try? c.decodeIfPresent(String.self, forKey: .description)
                 }
 
                 enum CodingKeys: String, CodingKey {
-                    case name, displayName, type, value, displayValue
+                    case name, displayName, type, value, displayValue, description
                 }
             }
         }

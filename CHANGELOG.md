@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **iPhone: an NFL Playoff Picture in Standings.** A Divisions / Playoff Picture control at the top of the
+  NFL's Standings, as MLB has for its wild card. For each conference it lists who's in now (the seven seeds,
+  each a division leader or a wild card), who's in the hunt and how many games back of the 7 seed, the first
+  round if the season ended today, with the bye, and who's eliminated. It says when a team has clinched. The
+  seeds are ESPN's, which use the NFL's tiebreakers, and the clinching is in ESPN's words. Every heading is a
+  VoiceOver heading, each team is one element that opens its schedule, and it's all words, with no cut line to
+  see. After the regular season it shows the final seeds. The nightly feed check covers the seeds and the
+  clinch wording, on this season and last.
+
 ### In Progress
 - **Game Wrap Up Feature**: ESPN text processing and game story extraction (under construction)
   - Core infrastructure implemented, text processing being refined

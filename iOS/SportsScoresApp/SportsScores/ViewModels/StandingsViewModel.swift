@@ -7,11 +7,12 @@
 
 import Foundation
 
-/// Which grouping the standings screen is showing. MLB is the only sport with a
-/// wild card race, so the picker only appears there.
+/// Which grouping the standings screen is showing. Most sports have only divisions, and no
+/// picker: MLB adds its wild card race and the NFL its playoff picture.
 enum StandingsMode: String, CaseIterable, Identifiable {
     case divisions
     case wildCard
+    case playoffPicture
 
     var id: String { rawValue }
 
@@ -19,7 +20,23 @@ enum StandingsMode: String, CaseIterable, Identifiable {
         switch self {
         case .divisions: return "Divisions"
         case .wildCard:  return "Wild Card"
+        case .playoffPicture: return "Playoff Picture"
         }
+    }
+
+    /// The choices a sport has, in the picker's order.
+    static func modes(for sport: Sport) -> [StandingsMode] {
+        if sport.hasWildCardStandings { return [.divisions, .wildCard] }
+        if sport.hasPlayoffPicture { return [.divisions, .playoffPicture] }
+        return [.divisions]
+    }
+
+    /// What the picker's other choice shows, as its VoiceOver hint.
+    static func hint(for sport: Sport) -> String {
+        "Divisions shows each division separately. "
+            + (sport.hasPlayoffPicture
+               ? "Playoff Picture shows who is in, who is in the hunt and the first-round matchups for each conference."
+               : "Wild Card shows the division leaders and the wild card race for each league.")
     }
 }
 

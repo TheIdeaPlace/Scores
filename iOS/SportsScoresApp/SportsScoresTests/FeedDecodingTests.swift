@@ -400,6 +400,16 @@ final class StandingsDecodingTests: XCTestCase {
         for file in try Fixtures.live("standings") {
             let decoded = try JSONDecoder().decode(APIStandingsResponse.self, from: Data(contentsOf: file))
             XCTAssertFalse(decoded.groupsWithEntries.isEmpty, file.lastPathComponent)
+            guard file.lastPathComponent == "standings-NFL.json" else { continue }
+            // What VoiceOver would say today, for whoever reads the log.
+            switch try PlayoffPicture.read(decoded.root) {
+            case .notStarted: print("PLAYOFF PICTURE: not started")
+            case .picture(let picture):
+                for (heading, spoken) in picture.lines() {
+                    print("PLAYOFF PICTURE \(heading)")
+                    spoken.forEach { print("PLAYOFF PICTURE   \($0)") }
+                }
+            }
         }
     }
 }
