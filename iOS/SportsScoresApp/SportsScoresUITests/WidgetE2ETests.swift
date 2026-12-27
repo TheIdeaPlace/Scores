@@ -105,6 +105,7 @@ final class WidgetE2ETests: XCTestCase {
     func test2Read() {
         XCUIDevice.shared.press(.home)
         sleep(3)
+        widgets("page 1")
         read("page 1")
         springboard.swipeLeft(); sleep(2)
         read("page 2")
@@ -112,6 +113,10 @@ final class WidgetE2ETests: XCTestCase {
     }
 
     func test3Open() {
+        // The favorites given at launch are only this run's, so it has to be running already.
+        let running = app()
+        running.launch()
+        sleep(5)
         XCUIDevice.shared.press(.home)
         sleep(2)
         let team = springboard.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Milwaukee Bucks'")).firstMatch
@@ -124,5 +129,8 @@ final class WidgetE2ETests: XCTestCase {
         say("bars: \(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["Sports Scores"].waitForExistence(timeout: 5), "Done didn't close it")
+        XCTAssertFalse(app.navigationBars["Milwaukee Bucks"].exists)
+        XCUIDevice.shared.press(.home)
+        sleep(3)
     }
 }
