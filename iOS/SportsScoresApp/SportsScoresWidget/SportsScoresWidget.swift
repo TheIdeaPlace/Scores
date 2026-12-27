@@ -4,7 +4,7 @@
 //
 //  The Home Screen and Lock Screen widgets: favorite teams with their live, last and next
 //  games. "Favorite Team" is one team, the first favorite unless another is chosen, and
-//  "Favorite Teams" is as many as fit.
+//  "Favorite Teams" is as many as fit. "League Scores" is in LeagueScoresWidget.swift.
 //
 //  This is only the part that needs WidgetKit. What's shown and said is in
 //  SportsScores/Widget, which the app builds too so that the tests reach it.
@@ -19,6 +19,7 @@ struct SportsScoresWidgets: WidgetBundle {
     var body: some Widget {
         FavoriteTeamsWidget()
         FavoriteTeamWidget()
+        LeagueScoresWidget()
     }
 }
 

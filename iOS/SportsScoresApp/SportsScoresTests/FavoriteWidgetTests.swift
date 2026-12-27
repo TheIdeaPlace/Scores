@@ -374,9 +374,9 @@ final class FavoritesShareTests: XCTestCase {
 /// Draws each size as iOS does and reads it back with text recognition, since nobody is there
 /// to look at it. What was asked for and isn't in the picture was cut off or squeezed out.
 @MainActor
-final class FavoriteWidgetPictureTests: XCTestCase {
+class WidgetPictureTestCase: XCTestCase {
 
-    private struct Shape {
+    struct Shape {
         let name: String
         let size: CGSize
         /// What iOS leaves around the content.
@@ -384,16 +384,16 @@ final class FavoriteWidgetPictureTests: XCTestCase {
     }
 
     /// The smallest and largest iPhones' widgets.
-    private let small = [Shape(name: "small, small phone", size: CGSize(width: 148, height: 148), margin: 16),
+    let small = [Shape(name: "small, small phone", size: CGSize(width: 148, height: 148), margin: 16),
                          Shape(name: "small, large phone", size: CGSize(width: 170, height: 170), margin: 16)]
-    private let medium = [Shape(name: "medium, small phone", size: CGSize(width: 321, height: 148), margin: 16),
+    let medium = [Shape(name: "medium, small phone", size: CGSize(width: 321, height: 148), margin: 16),
                           Shape(name: "medium, large phone", size: CGSize(width: 364, height: 170), margin: 16)]
-    private let large = [Shape(name: "large, small phone", size: CGSize(width: 321, height: 324), margin: 16),
+    let large = [Shape(name: "large, small phone", size: CGSize(width: 321, height: 324), margin: 16),
                          Shape(name: "large, large phone", size: CGSize(width: 364, height: 382), margin: 16)]
-    private let lock = [Shape(name: "Lock Screen", size: CGSize(width: 160, height: 72), margin: 0)]
-    private let textSizes: [DynamicTypeSize] = [.large, .xxxLarge, .accessibility2, .accessibility5]
+    let lock = [Shape(name: "Lock Screen", size: CGSize(width: 160, height: 72), margin: 0)]
+    let textSizes: [DynamicTypeSize] = [.large, .xxxLarge, .accessibility2, .accessibility5]
 
-    private func plain(_ text: String) -> String {
+    func plain(_ text: String) -> String {
         String(text.lowercased().filter { $0.isLetter || $0.isNumber }.map { character -> Character in
             switch character {
             case "l", "i": return "1"
@@ -403,13 +403,13 @@ final class FavoriteWidgetPictureTests: XCTestCase {
         })
     }
 
-    private struct Seen {
+    struct Seen {
         let text: String
         /// In points from the top left.
         let box: CGRect
     }
 
-    private func read(_ image: CGImage, size: CGSize) throws -> [Seen] {
+    func read(_ image: CGImage, size: CGSize) throws -> [Seen] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
@@ -424,7 +424,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
     }
 
     /// The darkest and lightest the picture gets, 0 to 1: text and what's behind it.
-    private func contrast(_ image: CGImage) throws -> Double {
+    func contrast(_ image: CGImage) throws -> Double {
         let width = 200, height = 200
         var pixels = [UInt8](repeating: 0, count: width * height)
         let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
@@ -433,7 +433,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
         return Double(pixels.max()! - pixels.min()!) / 255
     }
 
-    private func picture(_ view: some View, _ shape: Shape, text: DynamicTypeSize, scheme: ColorScheme,
+    func picture(_ view: some View, _ shape: Shape, text: DynamicTypeSize, scheme: ColorScheme,
                          scale: CGFloat = 3, _ label: String) throws -> CGImage {
         let drawn = view
             .padding(shape.margin)
@@ -450,7 +450,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
     }
 
     /// What's read from a picture, checked to be inside the widget.
-    private func seen(_ view: some View, _ shape: Shape, text: DynamicTypeSize, scale: CGFloat = 3,
+    func seen(_ view: some View, _ shape: Shape, text: DynamicTypeSize, scale: CGFloat = 3,
                       _ label: String) throws -> [Seen] {
         let seen = try read(picture(view, shape, text: text, scheme: .light, scale: scale, label), size: shape.size)
         print("WIDGET \(label): " + seen.map { "[\($0.text)] \(Int($0.box.minX)),\(Int($0.box.minY)) \(Int($0.box.width))x\(Int($0.box.height))" }.joined(separator: " | "))
@@ -466,7 +466,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
 
     /// Whether some whole set of lines is there. Which set depends on what fits.
     /// Reading a picture is slow, and dark mode lays out the same, so dark is only checked for contrast.
-    private func check(_ view: some View, _ shape: Shape, _ label: String, oneOf choices: [[String]]) throws {
+    func check(_ view: some View, _ shape: Shape, _ label: String, oneOf choices: [[String]]) throws {
         _ = try picture(view, shape, text: .large, scheme: .dark, "\(label), \(shape.name), dark")
         for size in textSizes {
             let label = "\(label), \(shape.name), text \(size)"
@@ -480,6 +480,10 @@ final class FavoriteWidgetPictureTests: XCTestCase {
             XCTAssertTrue(missing.contains { $0.isEmpty }, "\(label): missing \(missing.min { $0.count < $1.count } ?? [])")
         }
     }
+}
+
+@MainActor
+final class FavoriteWidgetPictureTests: WidgetPictureTestCase {
 
     private let now = at(27, 14, 40)
 

@@ -1,14 +1,14 @@
-Favorite teams widgets
+A league's scores in a widget
 
-Your favorite teams can now be on the Home Screen or the Lock Screen. Each shows its live score, or else its last result and next game. Select a team to open it in the app.
+New: League Scores, a widget for the Home Screen in small, medium and large. It shows the scores for a league you pick, as many games as fit. Live games come first, then today's results, then today's games to come. The heading says how many games are live and how many are showing. Select a game to open it in the app. The small size opens the league.
 
-There are two:
-- Favorite Teams, medium and large: as many of your Team Hub favorites as fit.
-- Favorite Team, small, and a rectangle for the Lock Screen: your first favorite, or another one you choose with Edit Widget.
+It starts with the NFL. To pick another league, use Edit Widget on the widget. You can have more than one, each with its own league.
 
-Before you add one, open the app once, so the widget can see your favorites. If you have none, add one in The Bench, Team Hub, with Add to Favorites on a team's page.
+iOS decides when a widget updates by itself, usually every 15 minutes or more. The Update scores button in the widget gets new scores right away.
+
+The two favorite teams widgets haven't changed.
 
 Please try:
-- With VoiceOver, does each team make sense read on its own?
-- Does it open the right team?
-- During a game, how old does the score get? It says what time it's from. iOS decides when a widget updates, usually every 15 minutes or more.
+- With VoiceOver, does each game make sense read on its own? Is there anything in the reading order that's in the way?
+- During live games, does Update scores get you newer scores?
+- Does it open the right game?
