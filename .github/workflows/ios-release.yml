@@ -42,6 +42,15 @@ on:
         required: false
         type: boolean
         default: false
+      upload:
+        description: "Upload the build. Turn off for a trial run: it builds, signs and checks, and sends nothing."
+        required: false
+        type: boolean
+        default: true
+      internal_notes_file:
+        description: "A file in the repo with What to Test text for internal testers, such as docs/testflight-internal.txt. Not for external testers, who get the release notes."
+        required: false
+        type: string
       existing_build:
         description: "Skip building: send this already-uploaded build number (of the VERSION version, first three parts) to external testers."
         required: false
@@ -214,12 +223,13 @@ jobs:
       # Automatic signing had Xcode create a new Apple Development certificate on
       # every fresh runner, until the account hit Apple's limit and archives
       # failed with "reached the maximum number of certificates".
-      - name: Install App Store provisioning profile
+      - name: Install App Store provisioning profiles
         id: profile
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           BUNDLE_ID: com.sportsscores.app
+          WIDGET_BUNDLE_ID: com.sportsscores.app.widget
         run: |
           set -euo pipefail
           CERT_SERIAL="$(security find-certificate -c "Apple Distribution" -p "$KEYCHAIN" \
@@ -228,9 +238,12 @@ jobs:
           export ASC_KEY_P8="$(cat "$ASC_KEY_PATH")"
           "$RUNNER_TEMP/asc/bin/python" iOS/SportsScoresApp/scripts/appstore_profile.py
 
+      # Each target names its own profile through these two settings (project.yml).
+      # PROVISIONING_PROFILE_SPECIFIER here would give both the app's.
       - name: Archive
         env:
           PROFILE_NAME: ${{ steps.profile.outputs.profile_name }}
+          WIDGET_PROFILE_NAME: ${{ steps.profile.outputs.widget_profile_name }}
         run: |
           set -euo pipefail
           xcodebuild \
@@ -242,29 +255,48 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM=P887QF74N8 \
             CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            SCORES_APP_PROFILE="$PROFILE_NAME" \
+            SCORES_WIDGET_PROFILE="$WIDGET_PROFILE_NAME" \
             clean archive
 
       - name: Export App Store IPA
         env:
           PROFILE_NAME: ${{ steps.profile.outputs.profile_name }}
+          WIDGET_PROFILE_NAME: ${{ steps.profile.outputs.widget_profile_name }}
         run: |
           set -euo pipefail
           OPTS="$RUNNER_TEMP/ExportOptions.plist"
           cp iOS/SportsScoresApp/scripts/ExportOptions.plist "$OPTS"
           plutil -replace signingStyle -string manual "$OPTS"
           plutil -replace signingCertificate -string "Apple Distribution" "$OPTS"
-          plutil -replace provisioningProfiles -json "{\"com.sportsscores.app\": \"$PROFILE_NAME\"}" "$OPTS"
+          plutil -replace provisioningProfiles -json "{\"com.sportsscores.app\": \"$PROFILE_NAME\", \"com.sportsscores.app.widget\": \"$WIDGET_PROFILE_NAME\"}" "$OPTS"
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/SportsScores.xcarchive" \
             -exportPath "$RUNNER_TEMP/export" \
             -exportOptionsPlist "$OPTS"
           ls -lh "$RUNNER_TEMP/export/"
 
+      # Without the shared keychain group on both, the build is fine and the widget
+      # never finds a favorite team, so nothing else would notice.
+      - name: Check the widget is in it and can share with the app
+        run: |
+          set -euo pipefail
+          IPA="$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -1)"
+          unzip -q "$IPA" -d "$RUNNER_TEMP/check"
+          APP="$RUNNER_TEMP/check/Payload/SportsScores.app"
+          for bundle in "$APP" "$APP/PlugIns/SportsScoresWidget.appex"; do
+            codesign --verify --strict "$bundle"
+            entitlements="$(codesign -d --entitlements - --xml "$bundle" 2>/dev/null | plutil -convert json -o - -)"
+            echo "$(basename "$bundle"): $entitlements"
+            grep -q '"P887QF74N8.com.sportsscores.shared"' <<< "$entitlements" \
+              || { echo "::error::$(basename "$bundle") lost the keychain group"; exit 1; }
+          done
+
       - name: Validate and upload to App Store Connect
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          UPLOAD: ${{ inputs.upload }}
         run: |
           set -euo pipefail
           IPA="$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -1)"
@@ -272,6 +304,11 @@ jobs:
           echo "Validating $IPA"
           xcrun altool --validate-app -t ios -f "$IPA" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          # Blank on a tag, which has no inputs and always uploads.
+          if [ "$UPLOAD" = "false" ]; then
+            echo "::notice::Trial run: signed and validated, and nothing was uploaded."
+            exit 0
+          fi
           echo "Uploading $IPA"
           xcrun altool --upload-app -t ios -f "$IPA" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
@@ -283,6 +320,36 @@ jobs:
           name: SportsScores-ipa
           path: ${{ runner.temp }}/export/*.ipa
           if-no-files-found: ignore
+
+  # Internal testers get an upload on their own once Apple has processed it. This waits for
+  # that and says so, and gives them What to Test text when a file was named.
+  internal-testflight:
+    needs: build-upload
+    if: >-
+      needs.build-upload.result == 'success' && github.event_name == 'workflow_dispatch' &&
+      inputs.upload && !inputs.external
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install API client dependencies
+        run: pip install "pyjwt[crypto]" requests
+
+      - name: Wait until internal testers have it
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          BUNDLE_ID: com.sportsscores.app
+          APP_VERSION: ${{ needs.build-upload.outputs.marketing_version }}
+          BUILD_NUMBER: ${{ needs.build-upload.outputs.build_number }}
+          NOTES_FILE: ${{ inputs.internal_notes_file }}
+        run: |
+          set -euo pipefail
+          export ASC_KEY_P8="$(echo "$ASC_KEY_P8_BASE64" | base64 --decode)"
+          python iOS/SportsScoresApp/scripts/testflight_internal.py
 
   # External testers need more than the upload: Apple must finish processing it,
   # the build needs "What to Test" text, and it has to be added to the external
@@ -296,6 +363,7 @@ jobs:
       always() &&
       needs.platforms.outputs.ios == 'true' &&
       (needs.build-upload.result == 'success' || inputs.existing_build != '') &&
+      (github.ref_type == 'tag' || inputs.upload || inputs.existing_build != '') &&
       (github.ref_type == 'tag' || inputs.external || inputs.existing_build != '')
     runs-on: ubuntu-latest
     timeout-minutes: 90

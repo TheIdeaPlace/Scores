@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   VoiceOver heading, each team is one element that opens its schedule, and it's all words, with no cut line to
   see. After the regular season it shows the final seeds. The nightly feed check covers the seeds and the
   clinch wording, on this season and last.
+- **iPhone: widgets for your favorite teams.** Favorite Teams (medium and large) lists the favorites from
+  Team Hub, as many as fit, and Favorite Team (small, and the Lock Screen's rectangle) shows one: the first,
+  or another chosen in its settings. Each has the live score, or else the last result and the next game, by
+  the same rule as the team's card in Team Hub. VoiceOver reads each team as one element, in sentences
+  ("Last game, lost 19 to 21 at Chicago Bears, Friday"), and activating it opens the team in the app. iOS
+  decides when a widget updates, so a live score says what time it's from, and one over 45 minutes old
+  stops saying "live now". Larger text shows fewer teams rather than cutting any off.
 
 ### In Progress
 - **Game Wrap Up Feature**: ESPN text processing and game story extraction (under construction)

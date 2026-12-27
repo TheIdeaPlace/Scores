@@ -11,6 +11,16 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject private var appSettings: AppSettings
+    /// The team chosen in the widget, open over whatever the app was showing.
+    @State private var widgetTeam: WidgetTeam?
+
+    /// A favorite's own id is its team's, which another league can use too.
+    private struct WidgetTeam: Identifiable {
+        let favorite: FavoriteTeam
+        var id: String { favorite.widgetKey }
+    }
+
     var body: some View {
         TabView {
             SportSelectionView()
@@ -30,6 +40,21 @@ struct ContentView: View {
             }
             .tabItem {
                 Label("Settings", systemImage: "gearshape")
+            }
+        }
+        .onOpenURL { url in
+            if let favorite = WidgetLink.favorite(for: url, in: appSettings.favoriteTeams) {
+                widgetTeam = WidgetTeam(favorite: favorite)
+            }
+        }
+        .sheet(item: $widgetTeam) { chosen in
+            NavigationStack {
+                TeamHubDetailView(team: chosen.favorite.asTransactionTeam, sport: chosen.favorite.sport)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Done") { widgetTeam = nil }
+                        }
+                    }
             }
         }
     }

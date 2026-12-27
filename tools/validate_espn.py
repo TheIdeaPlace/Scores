@@ -961,6 +961,23 @@ def check_scoreboard(http, report, league):
             report.ok(league.key, "Season calendar", "as expected", url)
 
 
+def check_one_event(http, report, league, event):
+    """The iPhone's widget asks for one game by its id, for the score of a game being played.
+    The answer is the event itself, not a scoreboard with a list of one."""
+    url = f"{SITE}/{league.path}/scoreboard/{event['id']}"
+    status, data = http.get(url)
+    if status != 200 or not isinstance(data, dict):
+        report.fail(league.key, "One game by id (iPhone widget)", f"got {status}", url)
+        return
+    problems = scoreboard_problems({"events": [data]})
+    if str(data.get("id")) != str(event["id"]):
+        problems = [f"asked for {event['id']} and got {data.get('id')}"]
+    if problems:
+        report.fail(league.key, "One game by id (iPhone widget)", first_problems(problems), url)
+    else:
+        report.ok(league.key, "One game by id (iPhone widget)", f"{event.get('shortName')}, as in the list", url)
+
+
 def check_app_scores(report, league, event):
     """The app lists the game the feed has on that date, and can read every row."""
     import espn_api
@@ -2029,6 +2046,8 @@ def check_league(http, league):
             elif finals.bad_statuses:
                 report.warn(league.key, "Dated scoreboard", f"some dated queries failed: {finals.bad_statuses}", finals.url)
             check_app_scores(report, league, event)
+            if league.family != SOCCER:  # Team Hub, where favorites come from, has no soccer
+                check_one_event(http, report, league, event)
             chosen = check_games(http, report, league, finals, in_season)
             if chosen:
                 check_app_game(report, league, *chosen)
