@@ -31,6 +31,7 @@ import requests
 API = "https://api.appstoreconnect.apple.com/v1"
 PROCESSING_TIMEOUT = 75 * 60
 WHAT_TO_TEST_LIMIT = 4000
+LOOK_ONLY = True
 
 
 def token():
@@ -127,12 +128,37 @@ def external_groups(app_id, wanted):
     return external
 
 
+def show_states(app_id):
+    """Where the newest builds stand with external testers. Changes nothing."""
+    answer = call("GET", "/builds", params={
+        "filter[app]": app_id, "sort": "-uploadedDate", "limit": 8,
+        "include": "preReleaseVersion,buildBetaDetail,betaAppReviewSubmission"})
+    included = {(i["type"], i["id"]): i["attributes"] for i in answer.get("included", [])}
+    states = {}
+    for b in answer["data"]:
+        def related(name):
+            data = b["relationships"].get(name, {}).get("data")
+            return included.get((data["type"], data["id"]), {}) if data else {}
+        number = b["attributes"]["version"]
+        states[number] = related("buildBetaDetail").get("externalBuildState")
+        print(f"STATE {related('preReleaseVersion').get('version')} ({number}): "
+              f"external {states[number]}, review {related('betaAppReviewSubmission').get('betaReviewState')}, "
+              f"expired {b['attributes'].get('expired')}", flush=True)
+    return states
+
+
 def main():
     version, number = os.environ["APP_VERSION"], os.environ["BUILD_NUMBER"]
     apps = call("GET", "/apps", params={"filter[bundleId]": os.environ["BUNDLE_ID"]})["data"]
     if not apps:
         sys.exit(f"::error::No app with bundle id {os.environ['BUNDLE_ID']}.")
     app_id = apps[0]["id"]
+
+    states = show_states(app_id)
+    if LOOK_ONLY:
+        return
+    if any("REVIEW" in (s or "") and n != number for n, s in states.items()):
+        sys.exit("::error::Another build is with Apple's beta review. Nothing was changed.")
 
     build_id = find_build(app_id, version, number)
     set_what_to_test(build_id, what_to_test(os.environ["RELEASE_NOTES"]))
@@ -149,6 +175,8 @@ def main():
         "type": "betaAppReviewSubmissions",
         "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
     print("Submitted for Beta App Review. External testers get the build once Apple approves it.")
+    time.sleep(20)
+    show_states(app_id)
 
 
 if __name__ == "__main__":
