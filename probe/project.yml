@@ -1,0 +1,17 @@
+name: Compare
+options: {bundleIdPrefix: com.probe}
+targets:
+  Compare:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Compare]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.9"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      PRODUCT_BUNDLE_IDENTIFIER: com.probe.Compare
+schemes:
+  Compare:
+    build: {targets: {Compare: [test]}}
+    test: {targets: [Compare]}
