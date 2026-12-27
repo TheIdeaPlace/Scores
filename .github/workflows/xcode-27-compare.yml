@@ -4,27 +4,12 @@ on:
     branches: [probe/xcode-27-compare]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: xcode-27-compare
   cancel-in-progress: true
 jobs:
-  old:
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: maxim-lobanov/setup-xcode@v1
-        with: {xcode-version: latest-stable}
-      - name: Build with the old Xcode
-        run: |
-          set -euo pipefail
-          xcodebuild -version
-          xcodebuild -project iOS/SportsScoresApp/SportsScores.xcodeproj -scheme SportsScores -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > b.log 2>&1 || { tail -40 b.log; exit 1; }
-          cd "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" && ditto -c -k --keepParent SportsScores.app "$RUNNER_TEMP/old.zip"
-      - uses: actions/upload-artifact@v7
-        with: {name: old-app, path: "${{ runner.temp }}/old.zip", retention-days: 1}
   compare:
-    needs: old
     runs-on: xcode-27
     timeout-minutes: 45
     strategy:
@@ -36,7 +21,7 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with: {xcode-version: latest-stable}
       - uses: actions/download-artifact@v8
-        with: {name: old-app, path: "${{ runner.temp }}/a"}
+        with: {name: old-app, path: "${{ runner.temp }}/a", run-id: 52126616669, github-token: "${{ github.token }}"}
       - name: Build with Xcode 27
         run: |
           set -euo pipefail
