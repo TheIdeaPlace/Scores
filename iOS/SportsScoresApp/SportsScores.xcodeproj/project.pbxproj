@@ -232,6 +232,17 @@
 		EDF2DE37CADCCD46B40AB0AB /* DataTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9F89C51E04B48DBF663845 /* DataTableView.swift */; };
 		F0325420BCF8E453528C1728 /* BaseballFieldTourView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93169AB8FB73DA57C45D0C7A /* BaseballFieldTourView.swift */; };
 		F8BF3E6E1722253CFF729BD8 /* PollsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDDD36E16EA39ADB21259034 /* PollsView.swift */; };
+		7E57F1D6E800000000000002 /* WidgetClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000001 /* WidgetClock.swift */; };
+		7E57F1D6E800000000000003 /* WidgetClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000001 /* WidgetClock.swift */; };
+		7E57F1D6E800000000000005 /* LeagueBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000004 /* LeagueBoard.swift */; };
+		7E57F1D6E800000000000006 /* LeagueBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000004 /* LeagueBoard.swift */; };
+		7E57F1D6E800000000000008 /* LeagueBoardLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */; };
+		7E57F1D6E800000000000009 /* LeagueBoardLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */; };
+		7E57F1D6E80000000000000B /* LeagueWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */; };
+		7E57F1D6E80000000000000C /* LeagueWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */; };
+		7E57F1D6E80000000000000E /* LeagueScoresWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */; };
+		7E57F1D6E800000000000010 /* WidgetGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000F /* WidgetGameView.swift */; };
+		7E57F1D6E800000000000012 /* LeagueWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -462,6 +473,13 @@
 		F659A5D114F5225EE0FE626D /* PitchAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchAudioEngine.swift; sourceTree = "<group>"; };
 		F80EB90ACAB4BA3DF377959B /* WorldCupPathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldCupPathView.swift; sourceTree = "<group>"; };
 		FF3BF3CB32FE02D73716FE82 /* RaceTrackHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceTrackHubView.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000001 /* WidgetClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetClock.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000004 /* LeagueBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueBoard.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueBoardLoader.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueWidgetViews.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueScoresWidget.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000F /* WidgetGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGameView.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueWidgetTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -572,6 +590,7 @@
 			isa = PBXGroup;
 			children = (
 				7E57F1D6E70000000000000E /* FavoriteWidgetTests.swift */,
+				7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */,
 				7E57A0000000000000000007 /* FeedDecodingTests.swift */,
 				7E57A0000000000000000008 /* PlayAudioGeometryGridTests.swift */,
 				D21FE50000000000000000A2 /* DriveResultsGridTests.swift */,
@@ -607,6 +626,10 @@
 				7E57F1D6E700000000000001 /* FavoriteSnapshot.swift */,
 				7E57F1D6E700000000000003 /* FavoriteSnapshotLoader.swift */,
 				7E57F1D6E700000000000005 /* FavoriteWidgetViews.swift */,
+				7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */,
+				7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */,
+				7E57F1D6E800000000000004 /* LeagueBoard.swift */,
+				7E57F1D6E800000000000001 /* WidgetClock.swift */,
 				7E57F1D6E700000000000007 /* FavoritesShare.swift */,
 				7E57F1D6E700000000000009 /* WidgetLink.swift */,
 			);
@@ -618,6 +641,7 @@
 			children = (
 				7E57F1D6E70000000000000D /* Info.plist */,
 				7E57F1D6E70000000000000C /* SportsScoresWidget.swift */,
+				7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */,
 			);
 			path = SportsScoresWidget;
 			sourceTree = "<group>";
@@ -748,6 +772,7 @@
 				A9F2BB0CD2C7656B02544A70 /* WorldCupPathDetailView.swift */,
 				F80EB90ACAB4BA3DF377959B /* WorldCupPathView.swift */,
 				BC0CEB0D3A5E7470A9CA7DB9 /* WorldCupTeamView.swift */,
+				7E57F1D6E80000000000000F /* WidgetGameView.swift */,
 				19CD8D9F1CDE9B2008BF5830 /* Components */,
 			);
 			path = Views;
@@ -971,6 +996,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E57F1D6E70000000000000F /* FavoriteWidgetTests.swift in Sources */,
+				7E57F1D6E800000000000012 /* LeagueWidgetTests.swift in Sources */,
 				7E57A0000000000000000009 /* FeedDecodingTests.swift in Sources */,
 				7E57A000000000000000000A /* PlayAudioGeometryGridTests.swift in Sources */,
 				D21FE50000000000000000B2 /* DriveResultsGridTests.swift in Sources */,
@@ -1004,6 +1030,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E57F1D6E700000000000011 /* SportsScoresWidget.swift in Sources */,
+				7E57F1D6E80000000000000E /* LeagueScoresWidget.swift in Sources */,
 				7E57F1D6E700000000000012 /* BoxScoreTables.swift in Sources */,
 				7E57F1D6E700000000000013 /* DivisionStandings.swift in Sources */,
 				7E57F1D6E700000000000014 /* Draft.swift in Sources */,
@@ -1042,6 +1069,10 @@
 				7E57F1D6E700000000000035 /* FavoriteSnapshot.swift in Sources */,
 				7E57F1D6E700000000000036 /* FavoriteSnapshotLoader.swift in Sources */,
 				7E57F1D6E700000000000037 /* FavoriteWidgetViews.swift in Sources */,
+				7E57F1D6E80000000000000C /* LeagueWidgetViews.swift in Sources */,
+				7E57F1D6E800000000000009 /* LeagueBoardLoader.swift in Sources */,
+				7E57F1D6E800000000000006 /* LeagueBoard.swift in Sources */,
+				7E57F1D6E800000000000003 /* WidgetClock.swift in Sources */,
 				7E57F1D6E700000000000038 /* FavoritesShare.swift in Sources */,
 				7E57F1D6E700000000000039 /* WidgetLink.swift in Sources */,
 				7E57F1D6E70000000000003A /* Collection+Safe.swift in Sources */,
@@ -1055,6 +1086,10 @@
 				7E57F1D6E700000000000002 /* FavoriteSnapshot.swift in Sources */,
 				7E57F1D6E700000000000004 /* FavoriteSnapshotLoader.swift in Sources */,
 				7E57F1D6E700000000000006 /* FavoriteWidgetViews.swift in Sources */,
+				7E57F1D6E80000000000000B /* LeagueWidgetViews.swift in Sources */,
+				7E57F1D6E800000000000008 /* LeagueBoardLoader.swift in Sources */,
+				7E57F1D6E800000000000005 /* LeagueBoard.swift in Sources */,
+				7E57F1D6E800000000000002 /* WidgetClock.swift in Sources */,
 				7E57F1D6E700000000000008 /* FavoritesShare.swift in Sources */,
 				7E57F1D6E70000000000000A /* WidgetLink.swift in Sources */,
 				71558223E4B1963628A115D5 /* AccessibleTableBridge.swift in Sources */,
@@ -1202,6 +1237,7 @@
 				301029E9D3502BBCC9A4577F /* WorldCupPathDetailViewModel.swift in Sources */,
 				44CC376BD3D339F8307B9B03 /* WorldCupPathView.swift in Sources */,
 				437405AD156F24694A662BEB /* WorldCupTeamView.swift in Sources */,
+				7E57F1D6E800000000000010 /* WidgetGameView.swift in Sources */,
 				3892ABB3CD58FD8AB9B5119E /* WorldCupTeamViewModel.swift in Sources */,
 				784A00FB63D088FA0BEC2021 /* WorldCupViewModel.swift in Sources */,
 			);
