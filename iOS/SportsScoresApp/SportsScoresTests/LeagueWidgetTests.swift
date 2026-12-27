@@ -169,6 +169,8 @@ final class LeagueWordsTests: XCTestCase {
         XCTAssertEqual(plainSpaces(words(games).spokenHeading(showing: 2)), "NFL scores, as of 2:40 PM. 3 live. Showing 2 of 4 games.")
         XCTAssertEqual(plainSpaces(words(games).caption(showing: 2)), "2 of 4, as of 2:40 PM")
         XCTAssertEqual(plainSpaces(words(games).caption(showing: 4)), "As of 2:40 PM")
+        XCTAssertEqual(plainSpaces(words(games).shortCaption(showing: 2)), "2 of 4, 2:40 PM")
+        XCTAssertEqual(plainSpaces(words(games, now: at(28, 9)).shortCaption(showing: 4)), "As of Sun 2:40 PM")
         XCTAssertEqual(plainSpaces(words(games, now: at(27, 16)).spokenHeading(showing: 4)), "NFL scores, as of 2:40 PM. 3 were live then. 4 games.")
         XCTAssertEqual(plainSpaces(words([games[3]], league: .ncaam).spokenHeading(showing: 1)),
                        "NCAA Men's Basketball scores, as of 2:40 PM. None live. 1 game.")
@@ -358,7 +360,9 @@ final class LeagueWidgetPictureTests: WidgetPictureTestCase {
                 if count == 0 { missing.append("any game") }
                 if !has(board.league.widgetTitle) && !has(board.league.shortWidgetTitle) { missing.append("the league") }
                 // With room for only one game, there may be none for when it's from.
-                if !has(words.caption(showing: count)) && !(count == 1 && size != .large) { missing.append(words.caption(showing: count)) }
+                if ![words.caption(showing: count), words.shortCaption(showing: count)].contains(where: has) && !(count == 1 && size != .large) {
+                    missing.append(words.caption(showing: count))
+                }
                 problems.append(missing)
                 print("LEAGUE \(label): \(count) games")
             }

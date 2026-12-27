@@ -142,6 +142,12 @@ struct LeagueWords {
         count < board.total ? "\(count) of \(board.total), as of \(clock.moment(board.fetched))" : "As of \(clock.moment(board.fetched))"
     }
 
+    /// The same where there's less room: "5 of 16, 2:40 PM".
+    func shortCaption(showing count: Int) -> String {
+        let when = [clock.isToday(board.fetched) ? nil : clock.shortDay(board.fetched), clock.time(board.fetched)].compactMap { $0 }.joined(separator: " ")
+        return count < board.total ? "\(count) of \(board.total), \(when)" : "As of \(when)"
+    }
+
     /// The heading as VoiceOver reads it, which says up front whether anything is live.
     func spokenHeading(showing count: Int) -> String {
         var sentences = ["\(board.league.widgetTitle) scores, as of \(clock.spokenMoment(board.fetched))"]
