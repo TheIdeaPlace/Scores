@@ -80,7 +80,7 @@ struct LeagueScoresProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: SelectLeagueIntent, in context: Context) async -> Timeline<LeagueEntry> {
         let now = Date()
-        let league = league(configuration)
+        let league = self.league(configuration)
         let settings = WidgetSettings.read()
         let board = await LeagueBoardLoader.live(settings).load(league, known: LeagueBoardStore.read(league), now: now)
         if let board, !board.updateFailed { LeagueBoardStore.save(board) }

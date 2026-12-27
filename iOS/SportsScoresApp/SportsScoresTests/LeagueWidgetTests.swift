@@ -55,6 +55,13 @@ final class LeagueBoardTests: XCTestCase {
         XCTAssertEqual(order(games.reversed(), at(27, 16)), order(games, at(27, 16)))
     }
 
+    func testADelayedOrSuspendedGameComesAfterTheOnesBeingPlayed() {
+        let games = [game("suspended", at(27, 11), status("post", "Suspended", "STATUS_SUSPENDED"), score: (3, 2)),
+                     game("delayed", at(27, 12), status("in", "Rain Delay")), game("live", at(27, 13), playing, score: (1, 2)),
+                     game("over", at(27, 10), final, score: (1, 2))]
+        XCTAssertEqual(order(games, at(27, 14)), ["live", "suspended", "delayed", "over"])
+    }
+
     func testARankedTeamComesBeforeTheRestOfItsKind() {
         let games = [game("a", at(27, 12), playing, score: (1, 2)), game("b", at(27, 13), playing, score: (1, 2), rank: 12),
                      game("c", at(27, 14), playing, score: (1, 2), rank: 3), game("d", at(27, 11), final, score: (1, 2), rank: 1)]
@@ -90,7 +97,7 @@ final class LeagueWordsTests: XCTestCase {
 
     /// What's seen and what's heard for one game.
     private func check(_ game: Game, now: Date? = nil, seen: String, heard: String, line: UInt = #line) {
-        let words = words([game], now: now)
+        let words = self.words([game], now: now)
         XCTAssertEqual(plainSpaces(words.status(game)), seen, line: line)
         let spoken = plainSpaces(words.spoken(game, names: .full))
         XCTAssertEqual(String(spoken.drop { $0 != "." }.dropFirst(2)), heard, line: line)
@@ -110,7 +117,8 @@ final class LeagueWordsTests: XCTestCase {
     func testOtherSportsWordsForALiveGame() {
         func live(_ detail: String) -> Game { game("1", at(27, 12), status("in", detail, "STATUS_IN_PROGRESS"), score: (1, 0)) }
         check(live("Halftime"), seen: "Live Halftime", heard: "Live, Halftime.")
-        check(live("HT"), seen: "Live Halftime", heard: "Live, Halftime.")
+        let half = Game.GameStatus(state: "in", detail: "HT", period: 1, clock: "45'+2'", name: "STATUS_HALFTIME")
+        check(game("1", at(27, 12), half, score: (1, 0)), seen: "Live Halftime", heard: "Live, Halftime.")
         check(live("67'"), seen: "Live min 67", heard: "Live, Minute 67.")
         check(live("45'+2'"), seen: "Live min 45+2", heard: "Live, Minute 45 plus 2.")
         check(live("End of 1st Period"), seen: "Live End of 1st", heard: "Live, End of 1st Period.")
@@ -121,6 +129,7 @@ final class LeagueWordsTests: XCTestCase {
     func testDelayedAndSuspendedGamesArentLive() {
         let delayed = game("1", at(27, 12), status("in", "Rain Delay", "STATUS_RAIN_DELAY"))
         check(delayed, seen: "Rain Delay", heard: "Rain Delay.")
+        check(game("1", at(27, 12), status("in", "Delayed", "STATUS_DELAYED"), score: (1, 0)), seen: "Delayed", heard: "Delayed.")
         let suspended = game("2", at(27, 12), status("post", "Suspended", "STATUS_SUSPENDED"), score: (3, 2))
         check(suspended, seen: "Suspended", heard: "Suspended.")
         XCTAssertEqual(LeagueBoard(league: .mlb, games: [delayed, suspended], now: fetched).live, 0)
@@ -129,16 +138,28 @@ final class LeagueWordsTests: XCTestCase {
     func testResults() {
         check(game("1", at(27, 12), final, score: (14, 17)), seen: "Final", heard: "Final.")
         check(game("1", at(24, 19), status("post", "Final/OT", "STATUS_FINAL"), score: (14, 17)),
-              seen: "Final/OT Thu", heard: "Final, OT, Thursday.")
+              seen: "Final/OT Thu", heard: "Final in overtime, Thursday.")
         check(game("1", at(26, 19), status("post", "FT", "STATUS_FULL_TIME"), score: (1, 1)), seen: "Final Sat", heard: "Final, yesterday.")
         check(game("1", at(12, 19), final, score: (14, 17)), seen: "Final Dec 12", heard: "Final, Saturday, December 12.")
+        for (detail, seen, heard) in [("Final/10", "Final/10", "Final in 10 innings."), ("Final/SO", "Final/SO", "Final in a shootout."),
+                                      ("Final/3OT", "Final/3OT", "Final in 3 overtimes."), ("AET", "Final/ET", "Final after extra time."),
+                                      ("Forfeit", "Forfeit", "Forfeit."), ("Abandoned", "Abandoned", "Abandoned."),
+                                      ("FT-Pens", "Final/pens", "Final on penalties.")] {
+            check(game("1", at(27, 9), status("post", detail), score: (2, 0)), seen: seen, heard: heard)
+        }
+        let chelsea = Game.Team(id: "1", name: "Chelsea", abbreviation: "CHE", displayName: "Chelsea", score: 1, record: nil, logo: nil, isWinner: true)
+        let arsenal = Game.Team(id: "2", name: "Arsenal", abbreviation: "ARS", displayName: "Arsenal", score: 1, record: nil, logo: nil, isWinner: false)
+        let cup = Game(id: "1", name: "", shortName: "", date: at(27, 9), status: status("post", "FT-Pens"), homeTeam: chelsea, awayTeam: arsenal,
+                       venue: nil, broadcasts: [], situation: nil, seasonType: 2)
+        XCTAssertEqual(words([cup]).spoken(cup, names: .full), "Arsenal 1 at Chelsea 1. Final, Chelsea won on penalties.")
     }
 
     func testGamesToCome() {
         check(game("1", at(27, 15, 25), scheduled), seen: "3:25 PM", heard: "Today at 3:25 PM.")
         check(game("1", at(28, 19, 15), scheduled), seen: "Mon 7:15 PM", heard: "Tomorrow at 7:15 PM.")
         check(game("1", at(31, 12), scheduled, timeValid: false), seen: "Thu TBD", heard: "Thursday, time not set.")
-        check(game("1", at(27, 15, 25), scheduled), now: at(27, 15, 26), seen: "Due 3:25 PM", heard: "Due to start today at 3:25 PM.")
+        check(game("1", at(27, 15, 25), scheduled), now: at(27, 15, 26), seen: "Was due 3:25 PM", heard: "Was due to start today at 3:25 PM, with no update since.")
+        check(game("1", at(27, 14, 30), scheduled), seen: "Due 2:30 PM", heard: "Due to start today at 2:30 PM.")
         check(game("1", at(27, 15), status("post", "Postponed", "STATUS_POSTPONED")), seen: "Postponed", heard: "Postponed.")
     }
 
@@ -151,6 +172,7 @@ final class LeagueWordsTests: XCTestCase {
         XCTAssertEqual(plainSpaces(words(games, now: at(27, 16)).spokenHeading(showing: 4)), "NFL scores, as of 2:40 PM. 3 were live then. 4 games.")
         XCTAssertEqual(plainSpaces(words([games[3]], league: .ncaam).spokenHeading(showing: 1)),
                        "NCAA Men's Basketball scores, as of 2:40 PM. None live. 1 game.")
+        XCTAssertEqual(plainSpaces(words([games[3]], now: at(27, 16)).spokenHeading(showing: 1)), "NFL scores, as of 2:40 PM. None were live then. 1 game.")
         var old = LeagueBoard(league: .nfl, games: [live], now: fetched)
         old.updateFailed = true
         XCTAssertEqual(plainSpaces(LeagueWords(board: old, now: at(28, 9)).spokenHeading(showing: 1)),
@@ -221,6 +243,19 @@ final class LeagueBoardLoaderTests: XCTestCase {
         XCTAssertEqual(none.board?.total, 0)
     }
 
+    func testNoAnswerForAnotherDayIsntNoGames() async {
+        func load(_ days: [Int: [Game]]) async -> LeagueBoard? {
+            await LeagueBoardLoader { _, date in
+                guard let found = days[Calendar.current.component(.day, from: date!)] else { throw NoAnswer() }
+                return found
+            }.load(.nba, known: nil, now: at(27, 14))
+        }
+        let nothing = await load([27: []])
+        XCTAssertNil(nothing)
+        let onlyLast = await load([27: [], 26: [game("last", at(26, 19), final, score: (1, 2))]])
+        XCTAssertEqual(onlyLast?.games.map(\.id), ["last"])
+    }
+
     func testAFailureKeepsWhatWasKnown() async {
         let known = LeagueBoard(league: .nba, games: [game("1", at(27, 12), playing, score: (1, 2))], now: at(27, 13))
         let failed = await load(.nba, [:], fails: true, known: known)
@@ -241,8 +276,11 @@ final class LeagueBoardLoaderTests: XCTestCase {
         XCTAssertEqual(next(board(game("1", at(26, 19), final, score: (1, 2)))), at(27, 12))
         let live = board(game("1", at(27, 8), playing, score: (1, 2)), game("2", at(27, 12), scheduled), game("3", at(27, 12), scheduled))
         XCTAssertEqual(LeagueTimeline.moments(for: live, now: now), [now, at(27, 9, 45), at(27, 12), at(28, 0), at(29, 0)])
+        // Ranked teams come first, and an unranked game can still be the next to start.
+        let ranked = (0..<20).map { game("\($0)", at(27, 13), scheduled, rank: 1) } + [game("early", at(27, 10), scheduled)]
+        XCTAssertEqual(next(LeagueBoard(league: .ncaam, games: ranked, now: now)), at(27, 10, 3))
         let many = LeagueBoard(league: .ncaam, games: (0..<20).map { game("\($0)", at(27, 10, $0), scheduled) }, now: now)
-        XCTAssertEqual(LeagueTimeline.moments(for: many, now: now).count, LeagueTimeline.mostMoments)
+        XCTAssertEqual(Array(LeagueTimeline.moments(for: many, now: now).suffix(3)), [at(27, 10, 4), at(28, 0), at(29, 0)])
     }
 }
 
@@ -302,46 +340,47 @@ final class LeagueWidgetPictureTests: WidgetPictureTestCase {
         LeagueScoresView(league: board.league, content: .board(board), names: .full, now: now, size: size)
     }
 
-    /// For each number of games there could be, what that many show: each one's teams, score and
-    /// status, and a heading that says how many. So one that's cut off, or a heading that
-    /// counts one that isn't there, fails.
-    private func choices(_ board: LeagueBoard, _ size: LeagueScoresView.Size) -> [[String]] {
+    /// Counts the games in the picture and wants that many whole, in order, each with its teams,
+    /// score and status, under a heading that gives the same count. So a game that's cut off,
+    /// left out or miscounted fails.
+    private func check(_ board: LeagueBoard, _ size: LeagueScoresView.Size, _ shape: Shape, _ name: String) throws {
         let words = LeagueWords(board: board, now: now)
-        let titles = size == .small ? [board.league.isCollegeSport ? board.league.rawValue : board.league.widgetTitle]
-                                    : [board.league.widgetTitle, board.league.rawValue]
-        return (1...board.games.count).flatMap { count in
-            titles.flatMap { title -> [[String]] in
-                let games = board.games.prefix(count).flatMap { [words.matchup($0), words.status($0)] }
-                let captioned = [title, words.caption(showing: count)] + games
-                return count == 1 ? [captioned, [title] + games] : [captioned]
+        _ = try picture(view(board, size), shape, text: .large, scheme: .dark, "\(name), \(shape.name), dark")
+        for textSize in textSizes {
+            let label = "\(name), \(shape.name), text \(textSize)"
+            var problems: [[String]] = []
+            // Recognition can misread a letter that's there, so a second look at another size.
+            for scale in [3, 2] as [CGFloat] where !problems.contains(where: \.isEmpty) {
+                let text = plain(try seen(view(board, size), shape, text: textSize, scale: scale, label).map(\.text).joined())
+                func has(_ line: String) -> Bool { text.contains(plain(line)) }
+                let count = board.games.filter { has(words.matchup($0)) }.count
+                var missing = board.games.prefix(count).flatMap { [words.matchup($0), words.status($0)] }.filter { !has($0) }
+                if count == 0 { missing.append("any game") }
+                if !has(board.league.widgetTitle) && !has(board.league.shortWidgetTitle) { missing.append("the league") }
+                // With room for only one game, there may be none for when it's from.
+                if !has(words.caption(showing: count)) && !(count == 1 && size != .large) { missing.append(words.caption(showing: count)) }
+                problems.append(missing)
+                print("LEAGUE \(label): \(count) games")
             }
-        }.reversed()
-    }
-
-    private func checkAll(_ board: LeagueBoard, _ name: String) throws {
-        for (shapes, size) in [(small, LeagueScoresView.Size.small), (medium, .medium), (large, .large)] {
-            for shape in shapes { try check(view(board, size), shape, name, oneOf: choices(board, size)) }
+            XCTAssertTrue(problems.contains { $0.isEmpty }, "\(label): missing \(problems)")
         }
     }
 
-    func testSmall() throws {
-        for shape in small { try check(view(sunday, .small), shape, "Sunday", oneOf: choices(sunday, .small)) }
-    }
-
-    func testMedium() throws {
-        for shape in medium { try check(view(sunday, .medium), shape, "Sunday", oneOf: choices(sunday, .medium)) }
-    }
-
-    func testLarge() throws {
-        for shape in large { try check(view(sunday, .large), shape, "Sunday", oneOf: choices(sunday, .large)) }
-    }
+    func testSmall() throws { for shape in small { try check(sunday, .small, shape, "Sunday") } }
+    func testMedium() throws { for shape in medium { try check(sunday, .medium, shape, "Sunday") } }
+    func testLarge() throws { for shape in large { try check(sunday, .large, shape, "Sunday") } }
 
     func testALongLeagueNameAndOneGame() throws {
         let long = Game(id: "1", name: "", shortName: "", date: at(31, 19, 30), status: scheduled,
                         homeTeam: Game.Team(id: "1", name: "", abbreviation: "UNCG", displayName: "UNC Greensboro", score: nil, record: nil, logo: nil),
                         awayTeam: Game.Team(id: "2", name: "", abbreviation: "SEMO", displayName: "Southeast Missouri", score: nil, record: nil, logo: nil),
                         venue: nil, broadcasts: [], situation: nil, seasonType: 2)
-        try checkAll(LeagueBoard(league: .ncaawb, games: [long], now: now), "one college game")
+        for league in [Sport.ncaawb, .soccerCONCACAF, .soccerUCL] {
+            let board = LeagueBoard(league: league, games: [long], now: now)
+            for (shape, size) in [(small[0], LeagueScoresView.Size.small), (medium[0], .medium), (large[0], .large)] {
+                try check(board, size, shape, league.rawValue)
+            }
+        }
     }
 
     /// At ordinary text, this many games, so a change that quietly shows fewer is noticed.
