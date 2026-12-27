@@ -90,12 +90,19 @@ struct LeagueScoresView: View {
 
     /// How many games to try: as many as there'd be room for with no heading, then fewer.
     /// Trying every number there is took more memory than a widget has to spare.
+    ///
+    /// iOS draws a Home Screen widget's text no larger than `xxxLarge`, though `textSize` can
+    /// be larger, so both sizes are tried.
     private func counts(_ words: LeagueWords, _ style: Style, height: CGFloat) -> [Int] {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(textSize, largestText)))
-        let line = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
-        let row = line * (style == .oneLine ? 1 : 2) + Self.spacing
-        let most = max(1, min(words.board.games.count, size.mostGames, Int(height / row)))
-        return Array((max(1, most - 4)...most).reversed()) + (most > 5 ? [1] : [])
+        func most(at size: DynamicTypeSize) -> Int {
+            let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+            let line = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
+            let row = line * (style == .oneLine ? 1 : 2) + Self.spacing
+            return max(1, min(words.board.games.count, self.size.mostGames, Int(height / row)))
+        }
+        let text = min(textSize, largestText)
+        let starts = [most(at: min(text, .xxxLarge)), most(at: text)]
+        return Set(starts.flatMap { max(1, $0 - 4)...$0 } + [1]).sorted(by: >)
     }
 
     private static let spacing: CGFloat = 3
