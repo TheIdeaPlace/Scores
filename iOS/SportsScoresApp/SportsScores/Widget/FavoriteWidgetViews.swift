@@ -149,6 +149,8 @@ struct FavoriteTeamView: View {
                     team(words, name: words.shortName, lines: [words.line])
                     team(words, name: words.shortName, lines: [words.line], squeezed: true)
                 }
+                // Any larger and there's no room for even one line.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(words.spoken)
             } else if let message = content.message {
@@ -164,10 +166,10 @@ struct FavoriteTeamView: View {
 
     @ViewBuilder
     private func team(_ words: FavoriteWords, name: String, lines: [String], squeezed: Bool = false) -> some View {
-        let column = VStack(alignment: .leading, spacing: 4) {
+        let column = VStack(alignment: .leading, spacing: 2) {
             // Two lines at most, and smaller before a long word is split between them.
-            Text(name).font(.headline).lineLimit(2).minimumScaleFactor(0.5)
-            ForEach(lines, id: \.self) { Text($0).font(.subheadline).minimumScaleFactor(squeezed ? 0.4 : 1) }
+            Text(name).font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.5)
+            ForEach(lines, id: \.self) { Text($0).font(.footnote).minimumScaleFactor(squeezed ? 0.4 : 1) }
         }
         .foregroundStyle(Color.primary)
         if squeezed { column } else { column.fixedSize(horizontal: false, vertical: true) }
@@ -214,6 +216,7 @@ private struct FavoritesMessage: View {
             Text(message.title).font(.headline).minimumScaleFactor(0.5)
             Text(message.detail).font(.subheadline).minimumScaleFactor(0.5)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .foregroundStyle(Color.primary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(message.spoken)

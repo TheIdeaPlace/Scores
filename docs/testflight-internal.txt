@@ -1,0 +1,14 @@
+Favorite teams widgets
+
+Your favorite teams can now be on the Home Screen or the Lock Screen. Each shows its live score, or else its last result and next game. Select a team to open it in the app.
+
+There are two:
+- Favorite Teams, medium and large: as many of your Team Hub favorites as fit.
+- Favorite Team, small, and a rectangle for the Lock Screen: your first favorite, or another one you choose with Edit Widget.
+
+Before you add one, open the app once, so the widget can see your favorites. If you have none, add one in The Bench, Team Hub, with Add to Favorites on a team's page.
+
+Please try:
+- With VoiceOver, does each team make sense read on its own?
+- Does it open the right team?
+- During a game, how old does the score get? It says what time it's from. iOS decides when a widget updates, usually every 15 minutes or more.
