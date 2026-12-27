@@ -27,14 +27,13 @@ jobs:
           grep -E "warning:" build.log | grep -i widget | sort -u | head -20
           codesign -d --entitlements - --xml "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/SportsScores.app" 2>&1 | tail -5
           run() { xcodebuild "${common[@]}" test-without-building "$@" 2>&1 | grep -E "^E2E|WIDGET|error:|Test Case.*(passed|failed|skipped)|Executed|TEST" ; }
-          echo "== share"; run -only-testing:SportsScoresTests/FavoritesShareTests
-          echo "== place"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test1Place
-          echo "== open"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test3Open
-          xcrun simctl ui "$device" appearance dark; sleep 3
-          echo "== dark"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test2Read
-          xcrun simctl ui "$device" content_size accessibility-extra-extra-extra-large; sleep 5
-          echo "== largest text, dark"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test2Read
-          xcrun simctl ui "$device" appearance light; sleep 3
-          echo "== largest text, light"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test2Read
+          echo "== share"; run -only-testing:SportsScoresTests/FavoritesShareTests -only-testing:SportsScoresTests/LeagueLinkTests
+          ( while true; do for p in $(pgrep -f 'SportsScoresWidget.appex/SportsScoresWidget'); do footprint -p $p 2>/dev/null | grep -iE "phys_footprint|Footprint:" | head -2; done; sleep 4; done ) > mem.log 2>&1 &
+          echo "== place"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test4PlaceLeague
+          echo "== update and open"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test5UpdateAndOpenGame
+          echo "== choose"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test6ChooseLeague
+          xcrun simctl ui "$device" appearance dark; xcrun simctl ui "$device" content_size accessibility-extra-extra-extra-large; sleep 5
+          echo "== largest text, dark"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test7Read
+          echo "== memory"; sort mem.log | uniq -c | sort -k3 | tail -12
           echo "== crashes"; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i sports
           exit 0
