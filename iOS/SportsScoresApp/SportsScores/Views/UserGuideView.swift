@@ -168,18 +168,19 @@ struct UserGuideView: View {
 
                 // MARK: Widgets
                 GuideSection(icon: "square.grid.2x2.fill", title: "Widgets", color: .indigo) {
-                    Text("Your favorite teams can be on the Home Screen or the Lock Screen, each with its live score, or its last result and next game. Select a team to open it in the app.")
+                    Text("Your favorite teams, or a whole league's scores, can be on the Home Screen. Favorites show the live score, or the last result and next game, and can be on the Lock Screen too. Select a team or a game to open it in the app.")
                     BulletPoint("**Favorite Teams** — medium and large: as many of your favorites as fit, in the order they're in in Team Hub")
                     BulletPoint("**Favorite Team** — small, and the Lock Screen: your first favorite, or another one you choose with Edit Widget")
+                    BulletPoint("**League Scores** — small, medium and large: the scores for a league you pick, as many games as fit. Live games come first, then today's results and today's games to come. It starts with the NFL. Press and hold the widget and choose Edit Widget to pick another league")
 
                     Text("**Adding One**")
                         .fontWeight(.semibold)
                         .padding(.top, 8)
-                    BulletPoint("Add a favorite team in Team Hub first")
+                    BulletPoint("For the favorites widgets, add a favorite team in Team Hub first")
                     BulletPoint("On the Home Screen, press and hold an empty spot, then choose Edit and Add Widget")
                     BulletPoint("Search for Sports Scores Fast, choose a size, then Add Widget")
 
-                    Text("iOS decides how often a widget updates, usually every 15 minutes or more. A live score says what time it's from.")
+                    Text("iOS decides how often a widget updates, usually every 15 minutes or more. Live scores say what time they're from. League Scores also has an Update Scores button, which gets new scores right away.")
                 }
 
                 // MARK: The Bench

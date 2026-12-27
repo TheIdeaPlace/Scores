@@ -43,6 +43,7 @@ final class AppSettings: ObservableObject {
                 teamNamePreference.rawValue,
                 forKey: StorageKeys.teamNamePreference
             )
+            shareSettingsWithWidget()
         }
     }
 
@@ -141,6 +142,14 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// How teams are announced and which college football games there are go for the League
+    /// Scores widget too.
+    private func shareSettingsWithWidget() {
+        if WidgetSettings(teamNames: teamNamePreference, collegeFootball: ncaafCoverage).save() {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     func isFavorite(teamId: String, sport: Sport) -> Bool {
         favoriteTeams.contains { $0.id == teamId && $0.sport == sport }
     }
@@ -184,6 +193,7 @@ final class AppSettings: ObservableObject {
                 ncaafCoverage.rawValue,
                 forKey: StorageKeys.ncaafCoverage
             )
+            shareSettingsWithWidget()
         }
     }
 
@@ -287,5 +297,6 @@ final class AppSettings: ObservableObject {
         }
         // Favorites from before there was a widget, or that it couldn't be given last time.
         shareFavoritesWithWidget()
+        shareSettingsWithWidget()
     }
 }

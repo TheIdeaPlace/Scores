@@ -305,36 +305,10 @@ struct FavoriteWords {
         return (mine, theirs)
     }
 
-    private func time(_ date: Date) -> String {
-        DateFormatter.localizedString(from: date, dateStyle: .none, timeStyle: .short)
-    }
-
-    /// A time today, or a day and a time.
-    private func moment(_ date: Date) -> String {
-        Calendar.current.isDate(date, inSameDayAs: now) ? time(date) : "\(day(date)) \(time(date))"
-    }
-
-    private func spokenMoment(_ date: Date) -> String {
-        Calendar.current.isDate(date, inSameDayAs: now) ? time(date) : "\(time(date)) \(spokenDay(date))"
-    }
-
-    private func day(_ date: Date) -> String { dayText(date, near: "EEE", far: "MMM d", capitalized: true) }
-
-    private func spokenDay(_ date: Date) -> String { dayText(date, near: "EEEE", far: "EEEE, MMMM d", capitalized: false) }
-
-    private func dayText(_ date: Date, near: String, far: String, capitalized: Bool) -> String {
-        let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
-                                           to: calendar.startOfDay(for: date)).day ?? 0
-        switch days {
-        case 0:  return capitalized ? "Today" : "today"
-        case 1:  return capitalized ? "Tomorrow" : "tomorrow"
-        case -1: return capitalized ? "Yesterday" : "yesterday"
-        default:
-            let format = DateFormatter()
-            // A weekday alone means the nearest one, so seven days off gets its date.
-            format.dateFormat = abs(days) < 7 ? near : far
-            return format.string(from: date)
-        }
-    }
+    private var clock: WidgetClock { WidgetClock(now: now) }
+    private func time(_ date: Date) -> String { clock.time(date) }
+    private func moment(_ date: Date) -> String { clock.moment(date) }
+    private func spokenMoment(_ date: Date) -> String { clock.spokenMoment(date) }
+    private func day(_ date: Date) -> String { clock.day(date) }
+    private func spokenDay(_ date: Date) -> String { clock.spokenDay(date) }
 }

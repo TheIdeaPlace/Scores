@@ -26,13 +26,17 @@ struct FavoriteSnapshotLoader {
     /// Stops asking for more teams after this long, since iOS ends a widget that takes too long.
     static let timeLimit: TimeInterval = 20
 
-    static let live: FavoriteSnapshotLoader = {
-        // Nothing kept in memory, and no waiting out a slow answer as the app does.
+    /// Nothing kept in memory, and no waiting out a slow answer as the app does.
+    static func makeSession() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 10
         config.timeoutIntervalForResource = 15
         config.urlCache = nil
-        let session = URLSession(configuration: config)
+        return URLSession(configuration: config)
+    }
+
+    static let live: FavoriteSnapshotLoader = {
+        let session = makeSession()
         let espn = ESPNAPIService(session: session)
         let cfl = CFLAPIService(session: session)
         return FavoriteSnapshotLoader(
