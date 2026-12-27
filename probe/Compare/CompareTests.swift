@@ -82,7 +82,7 @@ final class CompareTests: XCTestCase {
             button.tap(); sleep(3)
             record(tab == "Settings" ? "settings" : "bench")
             app.swipeUp(); record(tab == "Settings" ? "settings-lower" : "bench-lower"); app.swipeDown(); app.swipeDown()
-            if tab == "The Bench", tap("Football") { sleep(4); record("football-field"); back() }
+            if tab == "The Bench", tap("NFL Football Field") { sleep(4); record("football-field"); back() }
             if tab == "Settings", tap("User Guide", swipes: 8) { sleep(3); record("user-guide") }
         }
     }
