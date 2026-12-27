@@ -25,7 +25,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Same image as ios-release.yml, so this builds with the Xcode and iOS SDK that
+    # App Store builds use.
+    runs-on: xcode-27
     timeout-minutes: 30
 
     steps:

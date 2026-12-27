@@ -116,7 +116,9 @@ jobs:
     if: >-
       always() && github.event_name != 'pull_request' &&
       needs.validate.outputs.payloads == 'true' && inputs.alarm_test != 'fail'
-    runs-on: macos-latest
+    # Same image as ios-release.yml, so this builds with the Xcode and iOS SDK that
+    # App Store builds use.
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
