@@ -12,6 +12,7 @@
 
 import AppIntents
 import SwiftUI
+import UIKit
 
 /// The Update button. iOS runs it in the widget and gets the widget new scores afterwards,
 /// which, unlike the updates iOS gives a widget on its own, isn't limited to a few an hour.
@@ -49,6 +50,10 @@ struct LeagueScoresView: View {
     let now: Date
     let size: Size
 
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// Any larger and there's no room under the heading for even one game.
+    private var largestText: DynamicTypeSize { size == .large ? .accessibility5 : .accessibility2 }
+
     private enum Style { case oneLine, twoLines }
 
     var body: some View {
@@ -56,14 +61,16 @@ struct LeagueScoresView: View {
             switch content {
             case .board(let board) where !board.games.isEmpty:
                 let words = LeagueWords(board: board, now: now)
-                if size == .small {
-                    games(words, .twoLines)
-                } else {
-                    // The first asks for the width of its longest line. Too wide, and each
-                    // game's status goes under it.
-                    ViewThatFits(in: .horizontal) {
-                        games(words, .oneLine)
-                        games(words, .twoLines)
+                GeometryReader { area in
+                    if size == .small {
+                        games(words, .twoLines, height: area.size.height)
+                    } else {
+                        // The first asks for the width of its longest line. Too wide, and each
+                        // game's status goes under it.
+                        ViewThatFits(in: .horizontal) {
+                            games(words, .oneLine, height: area.size.height)
+                            games(words, .twoLines, height: area.size.height)
+                        }
                     }
                 }
             case .board(let board):
@@ -76,23 +83,33 @@ struct LeagueScoresView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .foregroundStyle(Color.primary)
-        // Any larger and there's no room under the heading for even one game.
-        .dynamicTypeSize(...(size == .large ? DynamicTypeSize.accessibility5 : .accessibility2))
+        .dynamicTypeSize(...largestText)
     }
 
     // MARK: Games
 
-    private func games(_ words: LeagueWords, _ style: Style) -> some View {
-        let most = min(words.board.games.count, size.mostGames)
-        return ViewThatFits(in: .vertical) {
-            ForEach((1...most).reversed(), id: \.self) { list(words, count: $0, style) }
+    /// How many games to try: as many as there'd be room for with no heading, then fewer.
+    /// Trying every number there is took more memory than a widget has to spare.
+    private func counts(_ words: LeagueWords, _ style: Style, height: CGFloat) -> [Int] {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(textSize, largestText)))
+        let line = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight
+        let row = line * (style == .oneLine ? 1 : 2) + Self.spacing
+        let most = max(1, min(words.board.games.count, size.mostGames, Int(height / row)))
+        return Array((max(1, most - 4)...most).reversed()) + (most > 5 ? [1] : [])
+    }
+
+    private static let spacing: CGFloat = 3
+
+    private func games(_ words: LeagueWords, _ style: Style, height: CGFloat) -> some View {
+        ViewThatFits(in: .vertical) {
+            ForEach(counts(words, style, height: height), id: \.self) { list(words, count: $0, style) }
             // The largest text can leave room for a game or for when it's from, not both.
             list(words, count: 1, style, captioned: false)
         }
     }
 
     private func list(_ words: LeagueWords, count: Int, _ style: Style, captioned: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Self.spacing) {
             heading(words, showing: count, captioned: captioned)
             ForEach(words.board.games.prefix(count)) { game in
                 if size == .small {
