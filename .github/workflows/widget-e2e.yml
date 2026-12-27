@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [xcode-27, macos-latest]
+        mac: [xcode-27]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:

@@ -199,9 +199,12 @@ final class WidgetE2ETests: XCTestCase {
             head.press(forDuration: 1.6); sleep(2)
             if !tapFirst(["Edit Widget"], in: springboard) { say(springboard.debugDescription); return XCTFail("no Edit Widget") }
             sleep(3)
-            let row = springboard.buttons.matching(NSPredicate(format: "label == 'NFL Football'")).allElementsBoundByIndex.last
+            let rows = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'NFL Football'"))
+            say("waited: \(rows.firstMatch.waitForExistence(timeout: 12))")
+            let row = rows.allElementsBoundByIndex.last
             say("row \(row?.label ?? "none") \(row?.frame ?? .zero)")
             row?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3)
+            say("list: \(springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'MLB Baseball'")).firstMatch.waitForExistence(timeout: 12))")
             let choice = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", league)).allElementsBoundByIndex.filter { $0.frame.height > 0 }
             say("choices \(choice.map { "\($0.elementType.rawValue) \($0.frame)" })")
             guard let one = choice.last else { say(springboard.debugDescription); return XCTFail("no \(league) in the list") }
