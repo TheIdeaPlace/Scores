@@ -54,7 +54,16 @@ final class CompareTests: XCTestCase {
         return false
     }
 
-    func back() { app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1) }
+    func back() {
+        let button = app.navigationBars.buttons.firstMatch
+        if button.waitForExistence(timeout: 3), button.isHittable { button.tap(); sleep(1); return }
+        say("NO BACK BUTTON at step \(step), scrolled as it was")
+        for line in app.debugDescription.split(separator: "\n").prefix(45) { say("  " + line) }
+        app.swipeDown(); app.swipeDown(); sleep(1)
+        if button.waitForExistence(timeout: 3), button.isHittable { say("back button after scrolling up"); button.tap(); sleep(1); return }
+        say("still none; starting the app again")
+        app.terminate(); app.launch(); sleep(6)
+    }
 
     func testWalk() {
         app.launch()

@@ -26,7 +26,11 @@ jobs:
   compare:
     needs: old
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ['iPhone [0-9]+$', 'iPhone Duo', 'iPad Pro 1']
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
@@ -44,21 +48,26 @@ jobs:
           cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/SportsScores.app" /tmp/new/
           for v in old new; do plutil -extract DTSDKName raw /tmp/$v/SportsScores.app/Info.plist; find /tmp/$v -name "*.dylib"; done
           brew install xcodegen > /dev/null 2>&1; cd probe && xcodegen generate
-      - name: Walk both on the same simulators
+      - name: Walk both on the same simulator
+        env:
+          KIND: ${{ matrix.kind }}
         run: |
-          set -uo pipefail
-          pick() { xcrun simctl list devices available --json | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, key=lambda k:[int(n) for n in k.split('iOS-')[-1].split('-') if n.isdigit()] if 'iOS' in k else [0], reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('$1')))"; }
-          for kind in iPhone iPad; do
-            device=$(pick $kind); xcrun simctl list devices | grep "$device"
-            xcrun simctl boot "$device"; xcrun simctl bootstatus "$device" | tail -1
-            xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-            for v in old new; do
-              xcrun simctl uninstall "$device" com.sportsscores.app; xcrun simctl install "$device" /tmp/$v/SportsScores.app
-              TEST_RUNNER_COMPARE_OUT=/tmp/shots/$kind-$v xcodebuild -project probe/Compare.xcodeproj -scheme Compare -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/ui" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test 2>&1 | grep -E "^CMP|error:|Test Case.*(passed|failed)|TEST"
-            done
-            echo "== $kind"; ls /tmp/shots/$kind-old /tmp/shots/$kind-new | head -60
-            swiftc -O probe/compare.swift -o /tmp/compare 2>/dev/null; /tmp/compare /tmp/shots/$kind-old /tmp/shots/$kind-new
-            python3 probe/diff.py /tmp/shots/$kind-old /tmp/shots/$kind-new
-            xcrun simctl shutdown "$device"
+          set +e -uo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c "
+          import json,os,re,sys
+          d=json.load(sys.stdin)['devices']
+          v=lambda k:[int(n) for n in re.findall(r'\d+',k.split('.iOS-')[-1])]
+          for k in sorted((k for k in d if '.iOS-' in k),key=v,reverse=True):
+              m=[x for x in d[k] if re.match(os.environ['KIND'],x['name'])]
+              if m: print(m[-1]['udid']); break")
+          xcrun simctl list devices | grep "$device"
+          xcrun simctl boot "$device"; xcrun simctl bootstatus "$device" | tail -1
+          xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
+          for v in old new; do
+            xcrun simctl uninstall "$device" com.sportsscores.app; xcrun simctl install "$device" /tmp/$v/SportsScores.app
+            echo "== $v"
+            TEST_RUNNER_COMPARE_OUT=/tmp/shots/$v xcodebuild -project probe/Compare.xcodeproj -scheme Compare -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/ui" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test 2>&1 | grep -E "^CMP|error:|Test Case.*(passed|failed)|TEST"
           done
+          swiftc -O probe/compare.swift -o /tmp/compare && /tmp/compare /tmp/shots/old /tmp/shots/new
+          python3 probe/diff.py /tmp/shots/old /tmp/shots/new
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i sports; exit 0
