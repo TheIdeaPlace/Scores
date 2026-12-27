@@ -17,11 +17,20 @@ struct SportsScoresApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .barsAcrossTheTopAndBottom()
                 .environmentObject(appSettings)
                 .environmentObject(monitoring)
         }
         .onChange(of: scenePhase) { _, newPhase in
             AppLifecycle.handlePhaseChange(newPhase)
         }
+    }
+}
+
+private extension View {
+    /// Built with Xcode 27, a folding iPhone puts the bars' buttons down the side, where the Back
+    /// button has no name for VoiceOver.
+    @ViewBuilder func barsAcrossTheTopAndBottom() -> some View {
+        if #available(iOS 27.1, *) { toolbarVerticalBehavior(.disabled) } else { self }
     }
 }

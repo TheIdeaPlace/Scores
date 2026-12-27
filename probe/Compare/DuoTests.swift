@@ -6,7 +6,7 @@ final class DuoTests: XCTestCase {
     func say(_ s: String) { print("DUO " + s) }
     func bars(_ name: String) {
         say("== \(name), window \(app.windows.firstMatch.frame)")
-        for b in app.buttons.allElementsBoundByIndex.prefix(120) where b.frame.midX > 382 || b.identifier == "BackButton" || b.frame.minY < 82 {
+        for b in app.buttons.allElementsBoundByIndex.prefix(120) where b.frame.midX > 382 || b.frame.minY > 580 || b.identifier == "BackButton" || b.frame.minY < 82 {
             say("button '\(b.label)' id '\(b.identifier)' value '\(b.value as? String ?? "")' \(b.frame) selected \(b.isSelected) hittable \(b.isHittable)")
         }
         // Anything of the app's own under the side bar.
