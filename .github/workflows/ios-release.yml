@@ -80,7 +80,9 @@ jobs:
     if: >-
       needs.platforms.outputs.ios == 'true' &&
       (inputs.existing_build == '' || inputs.existing_build == null)
-    runs-on: macos-latest
+    # GitHub's Xcode 27 image (macOS 27). macos-latest is still macOS 26 with
+    # Xcode 26, and App Store Connect requires the iOS 27 SDK from April 2027.
+    runs-on: xcode-27
     timeout-minutes: 45
     # One upload at a time, so a second run's build number lookup comes after
     # the first upload rather than racing it.
@@ -123,6 +125,13 @@ jobs:
             exit 1
           fi
           echo "Build machine is on released macOS. Proceeding."
+          # Fail rather than quietly upload a build App Store Connect will warn about
+          # or refuse: it must be built with the iOS 27 SDK or later.
+          SDK_MAJOR="$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)"
+          if [ "$SDK_MAJOR" -lt 27 ]; then
+            echo "::error::iOS SDK $SDK_MAJOR is older than the iOS 27 SDK App Store Connect requires. Check runs-on and the Xcode selection."
+            exit 1
+          fi
 
       # The App Store Connect API client, used here for the build number and
       # later for the provisioning profile.
