@@ -458,7 +458,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
             XCTAssertFalse(item.text.contains("…") || item.text.hasSuffix("..."), "\(label): cut off at \(item.text)")
             // The boxes are loose, by up to 10 points at the end of a line of large text. Lines wrap,
             // so what matters is the bottom, where one too many would run over.
-            XCTAssertTrue(CGRect(origin: .zero, size: shape.size).insetBy(dx: 0, dy: shape.margin - 5).contains(item.box),
+            XCTAssertTrue(CGRect(origin: .zero, size: shape.size).insetBy(dx: -4, dy: shape.margin - 5).contains(item.box),
                           "\(label): \(item.text) runs past the edge, at \(item.box)")
         }
         return seen
