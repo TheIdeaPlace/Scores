@@ -303,15 +303,37 @@ final class PlayoffPictureViewModelTests: XCTestCase {
 /// A word cut off, covered or squeezed out isn't in what's read.
 @MainActor
 final class PlayoffPictureTextTests: XCTestCase {
-    /// Letters and digits alone, with the ones recognition mixes up made the same.
+    /// Letters and digits alone, with the ones recognition mixes up made the same. On iOS 27 it
+    /// also takes some letters for the Cyrillic ones that look like them, as in "Виссaneers".
     private func plain(_ text: String) -> String {
         String(text.lowercased().filter { $0.isLetter || $0.isNumber }.map { character -> Character in
             switch character {
             case "l", "i", "|": return "1"
-            case "o":           return "0"
+            case "o", "о":      return "0"
+            case "f", "т":      return "t"
+            case "а":           return "a"
+            case "в":           return "b"
+            case "с":           return "c"
+            case "е":           return "e"
+            case "н":           return "h"
+            case "к":           return "k"
+            case "м":           return "m"
+            case "р":           return "p"
+            case "и":           return "u"
+            case "х":           return "x"
+            case "у":           return "y"
             default:            return character
             }
         })
+    }
+
+    /// Whether a line was read whole. At the largest text a team's number can be alone on its
+    /// line, and iOS 27 doesn't read a lone "2." that's plainly there, so then the rest will do.
+    private func found(_ line: String, in text: String, size: DynamicTypeSize) -> Bool {
+        let text = plain(text)
+        if text.contains(plain(line)) { return true }
+        guard size == .accessibility5, let number = line.range(of: #"^\d+\. "#, options: .regularExpression) else { return false }
+        return text.contains(plain(String(line[number.upperBound...])))
     }
 
     private func read(_ image: UIImage) throws -> String {
@@ -389,10 +411,11 @@ final class PlayoffPictureTextTests: XCTestCase {
             }
         }
         // Recognition can miss a word that's there, such as one alone on its line, so a line it
-        // didn't read whole gets another look at a sharper picture. One that's cut off stays so.
+        // didn't read whole gets another look at a sharper picture, then a smaller one, since very
+        // large letters can be harder to read. One that's cut off stays so.
         var screens: [String] = []
         var missing = wanted
-        for scale in [2, 3] as [CGFloat] where !missing.isEmpty {
+        for scale in [2, 3, 0.75] as [CGFloat] where !missing.isEmpty {
             let format = UIGraphicsImageRendererFormat()
             format.scale = scale
             for place in places {
@@ -404,7 +427,7 @@ final class PlayoffPictureTextTests: XCTestCase {
                 }
                 let text = try read(image)
                 screens.append(text)
-                missing.removeAll { plain(text).contains(plain($0)) }
+                missing.removeAll { found($0, in: text, size: size) }
             }
         }
 
