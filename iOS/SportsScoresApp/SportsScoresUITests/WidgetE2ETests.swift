@@ -199,13 +199,13 @@ final class WidgetE2ETests: XCTestCase {
             head.press(forDuration: 1.6); sleep(2)
             if !tapFirst(["Edit Widget"], in: springboard) { say(springboard.debugDescription); return XCTFail("no Edit Widget") }
             sleep(3)
-            let row = springboard.buttons.matching(NSPredicate(format: "label == 'NFL Football'")).allElementsBoundByIndex.last { $0.isHittable }
-            say("row \(row?.label ?? "none")")
-            row?.tap(); sleep(3)
-            let choice = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", league)).allElementsBoundByIndex.filter { $0.isHittable }
+            let row = springboard.buttons.matching(NSPredicate(format: "label == 'NFL Football'")).allElementsBoundByIndex.last
+            say("row \(row?.label ?? "none") \(row?.frame ?? .zero)")
+            row?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3)
+            let choice = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", league)).allElementsBoundByIndex.filter { $0.frame.height > 0 }
             say("choices \(choice.map { "\($0.elementType.rawValue) \($0.frame)" })")
             guard let one = choice.last else { say(springboard.debugDescription); return XCTFail("no \(league) in the list") }
-            one.tap(); sleep(3)
+            one.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap(); sleep(3)
             read("after choosing \(league)")
             // Beside the sheet, which closes it.
             springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap(); sleep(3)
