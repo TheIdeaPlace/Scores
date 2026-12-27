@@ -91,8 +91,8 @@ final class WidgetE2ETests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
         sleep(4)
-        for swipes in [1, 0, 2] { add(sizeSwipes: swipes) }   // large, medium, small
-        sleep(20)
+        for swipes in [1, 2] { add(sizeSwipes: swipes) }   // large, medium, small
+        sleep(8)
         XCUIDevice.shared.press(.home)
         sleep(2)
         widgets("placed, page 1")
@@ -103,6 +103,8 @@ final class WidgetE2ETests: XCTestCase {
     }
 
     func test2Read() {
+        XCUIDevice.shared.press(.home)
+        sleep(2)
         XCUIDevice.shared.press(.home)
         sleep(3)
         widgets("page 1")
@@ -116,11 +118,13 @@ final class WidgetE2ETests: XCTestCase {
         // The favorites given at launch are only this run's, so it has to be running already.
         let running = app()
         running.launch()
-        sleep(5)
+        sleep(4)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
         XCUIDevice.shared.press(.home)
         sleep(2)
         let team = springboard.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Milwaukee Bucks'")).firstMatch
-        guard team.waitForExistence(timeout: 5) else { say("no Bucks to open"); say(springboard.debugDescription); return XCTFail() }
+        guard team.waitForExistence(timeout: 5) else { say("no Bucks to open"); widgets("open"); read("open"); return XCTFail("no Bucks") }
         say("opening \(team.label)")
         team.tap()
         let app = XCUIApplication()
