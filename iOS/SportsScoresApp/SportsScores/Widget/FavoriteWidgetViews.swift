@@ -17,6 +17,7 @@ enum FavoritesContent: Equatable {
     case noFavorites
     case openApp
     case locked
+    case loading
 
     var message: (title: String, detail: String, spoken: String)? {
         switch self {
@@ -30,6 +31,8 @@ enum FavoritesContent: Equatable {
                     "Open Sports Scores once to show your favorite teams here.")
         case .locked:
             return ("Favorite teams", "Unlock to show them.", "Your favorite teams show here after you unlock.")
+        case .loading:
+            return ("Favorite teams", "Loading", "Loading your favorite teams.")
         }
     }
 }
@@ -41,10 +44,10 @@ struct FavoriteTeamsView: View {
     let content: FavoritesContent
     let now: Date
 
-    /// A way to lay the teams out. `full` gives each its last and next game, and not one line.
+    /// A way to lay the teams out.
     private struct Layout: Hashable {
         let count: Int
-        let full: Bool
+        let row: FavoriteTeamRow.Style
     }
 
     var body: some View {
@@ -64,7 +67,8 @@ struct FavoriteTeamsView: View {
     }
 
     private func layouts(for teams: Int) -> [Layout] {
-        (1...max(teams, 1)).reversed().flatMap { [Layout(count: $0, full: true), Layout(count: $0, full: false)] }
+        (1...max(teams, 1)).reversed().flatMap { [Layout(count: $0, row: .full), Layout(count: $0, row: .brief)] }
+            + [Layout(count: 1, row: .squeezed)]
     }
 
     /// With no room for all of them, a team that's playing comes before one that isn't.
@@ -78,15 +82,15 @@ struct FavoriteTeamsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             ForEach(shown, id: \.snapshot.team.widgetKey) { team in
                 Link(destination: WidgetLink.url(for: team.snapshot.team)) {
-                    FavoriteTeamRow(words: team, full: layout.full)
+                    FavoriteTeamRow(words: team, style: layout.row)
                 }
                 .accessibilityLabel(team.spoken)
             }
             // Each team says its own time, so this is only to look at.
-            if let live = shown.filter(\.hasLiveScore).min(by: { $0.snapshot.fetched < $1.snapshot.fetched }) {
+            if layout.row != .squeezed, let live = shown.filter(\.hasLiveScore).min(by: { $0.snapshot.fetched < $1.snapshot.fetched }) {
                 Text(live.asOf).font(.caption).accessibilityHidden(true)
             }
-            if left > 0 {
+            if layout.row != .squeezed, left > 0 {
                 Text("\(left) more in the app")
                     .font(.caption)
                     .accessibilityLabel("\(left) more favorite \(left == 1 ? "team" : "teams") in the app")
@@ -97,23 +101,33 @@ struct FavoriteTeamsView: View {
 }
 
 private struct FavoriteTeamRow: View {
+    enum Style {
+        /// Its last and next game.
+        case full
+        /// The one line that matters most.
+        case brief
+        /// The last resort at the largest text: the team's letters, and a line that shrinks to fit.
+        case squeezed
+    }
+
     let words: FavoriteWords
-    let full: Bool
+    let style: Style
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(words.name).font(.subheadline.bold())
-            if full {
+            Text(style == .squeezed ? words.shortName : words.name).font(.subheadline.bold())
+                .minimumScaleFactor(style == .squeezed ? 0.4 : 1)
+            if style == .full {
                 ForEach(words.lines, id: \.self) { Text($0).font(.footnote) }
                 if let notUpdated = words.notUpdated { Text(notUpdated).font(.footnote) }
             } else {
-                Text(words.line).font(.footnote)
+                Text(words.line).font(.footnote).minimumScaleFactor(style == .squeezed ? 0.4 : 1)
             }
         }
         // `Color.primary`, because a link would draw plain `.primary` in its tint.
         .foregroundStyle(Color.primary)
         .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        .fixedSize(horizontal: false, vertical: style != .squeezed)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -169,7 +183,8 @@ struct FavoriteTeamLockView: View {
         VStack(alignment: .leading, spacing: 0) {
             if case .teams(let snapshots, _) = content, let snapshot = snapshots.first {
                 let words = FavoriteWords(snapshot: snapshot, now: now)
-                Text(words.name).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+                // The sport after a college's name wouldn't fit. VoiceOver says it.
+                Text(snapshot.team.displayName).font(.headline).lineLimit(1).minimumScaleFactor(0.5)
                 ForEach(words.lines, id: \.self) { Text($0).font(.subheadline).lineLimit(1).minimumScaleFactor(0.6) }
             } else if let message = content.message {
                 Text(message.title).font(.headline).lineLimit(1).minimumScaleFactor(0.6)

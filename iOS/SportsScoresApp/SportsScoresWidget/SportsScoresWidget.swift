@@ -50,8 +50,9 @@ enum FavoriteEntries {
         let wanted = one ? [favorites.first { $0.widgetKey == chosen } ?? favorites[0]]
                          : Array(favorites.prefix(FavoriteSnapshotLoader.mostTeams))
         var known = FavoriteSnapshotStore.read()
-        let snapshots = await FavoriteSnapshotLoader.live.load(wanted, known: &known, now: now)
-        FavoriteSnapshotStore.save(known, favorites: favorites)
+        var loader = FavoriteSnapshotLoader.live
+        loader.didLoad = { FavoriteSnapshotStore.save([$0.team.widgetKey: $0], favorites: favorites) }
+        let snapshots = await loader.load(wanted, known: &known, now: now)
 
         let content = FavoritesContent.teams(snapshots, more: one ? 0 : favorites.count - wanted.count)
         let entries = FavoriteTimeline.moments(for: snapshots, now: now).map { FavoritesEntry(date: $0, content: content) }
@@ -60,7 +61,8 @@ enum FavoriteEntries {
 
     /// For the widget gallery, which wants something at once: the person's own teams if the
     /// widget has them already, and otherwise an example.
-    static func preview(one: Bool) -> FavoritesEntry {
+    /// Outside the gallery, where nobody should hear made-up scores, it says it's loading.
+    static func preview(one: Bool, inGallery: Bool = true) -> FavoritesEntry {
         let now = Date()
         if case .teams(let favorites) = FavoritesShare.read() {
             let known = FavoriteSnapshotStore.read()
@@ -69,6 +71,7 @@ enum FavoriteEntries {
                 return FavoritesEntry(date: now, content: .teams(Array(snapshots), more: 0))
             }
         }
+        guard inGallery else { return FavoritesEntry(date: now, content: .loading) }
         return FavoritesEntry(date: now, content: .teams(Array(FavoriteSnapshot.examples(now: now).prefix(one ? 1 : 3)), more: 0))
     }
 }
@@ -76,7 +79,7 @@ enum FavoriteEntries {
 // MARK: - Favorite Teams
 
 struct FavoriteTeamsProvider: TimelineProvider {
-    func placeholder(in context: Context) -> FavoritesEntry { FavoriteEntries.preview(one: false) }
+    func placeholder(in context: Context) -> FavoritesEntry { FavoriteEntries.preview(one: false, inGallery: context.isPreview) }
 
     func getSnapshot(in context: Context, completion: @escaping (FavoritesEntry) -> Void) {
         if context.isPreview { return completion(FavoriteEntries.preview(one: false)) }
@@ -144,7 +147,7 @@ struct SelectFavoriteTeamIntent: WidgetConfigurationIntent {
 }
 
 struct FavoriteTeamProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> FavoritesEntry { FavoriteEntries.preview(one: true) }
+    func placeholder(in context: Context) -> FavoritesEntry { FavoriteEntries.preview(one: true, inGallery: context.isPreview) }
 
     func snapshot(for configuration: SelectFavoriteTeamIntent, in context: Context) async -> FavoritesEntry {
         if context.isPreview { return FavoriteEntries.preview(one: true) }

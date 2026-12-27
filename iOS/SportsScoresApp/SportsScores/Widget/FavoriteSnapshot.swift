@@ -74,7 +74,8 @@ struct FavoriteSnapshot: Codable, Equatable {
         game.teamScore = isHome ? scoreboard.homeTeam.score : scoreboard.awayTeam.score
         game.opponentScore = isHome ? scoreboard.awayTeam.score : scoreboard.homeTeam.score
         if scoreboard.status.isPostponed || scoreboard.status.isCancelled { return }
-        if scoreboard.status.isCompleted {
+        // A suspended game is over for the day but not a result: the score stands, and will go on.
+        if scoreboard.status.isCompleted && !scoreboard.status.isSuspended {
             // Over, before the schedule caught up.
             game.status = nil
             last = game
@@ -208,9 +209,13 @@ struct FavoriteWords {
 
     /// Set only when what's shown may be old: updating failed, or iOS hasn't let it for a while.
     var notUpdated: String? {
+        isOld ? "Not updated since \(moment(snapshot.fetched))" : nil
+    }
+
+    private var isOld: Bool {
         let knowsSomething = snapshot.live != nil || snapshot.last != nil || snapshot.next != nil
-        let isOld = snapshot.updateFailed || now.timeIntervalSince(snapshot.fetched) >= Self.currentFor
-        return isOld && knowsSomething ? "Not updated since \(moment(snapshot.fetched))" : nil
+        return knowsSomething
+            && (snapshot.updateFailed || now.timeIntervalSince(snapshot.fetched) >= Self.currentFor)
     }
 
     private var nothing: String { snapshot.updateFailed ? "Can't get games right now" : "No games scheduled" }
@@ -221,7 +226,7 @@ struct FavoriteWords {
 
     private func liveLine(_ game: FavoriteSnapshot.GameInfo) -> String {
         let score = score(game).map { " \($0.0)-\($0.1)" } ?? ""
-        return "\(liveIsCurrent ? "Live" : time(snapshot.fetched)): \(place(game))\(score)"
+        return "\(liveIsCurrent ? "Live" : moment(snapshot.fetched)): \(place(game))\(score)"
     }
 
     private func dueLine(_ game: FavoriteSnapshot.GameInfo) -> String {
@@ -253,7 +258,8 @@ struct FavoriteWords {
             if let next { sentences.append(spokenNext(next)) }
             if sentences.count == 1 { sentences.append(nothing) }
         }
-        if let notUpdated { sentences.append(notUpdated) }
+        // An old live score has said its time already.
+        if isOld && snapshot.live == nil { sentences.append("Not updated since \(spokenMoment(snapshot.fetched))") }
         return sentences.joined(separator: ". ") + "."
     }
 
@@ -275,8 +281,8 @@ struct FavoriteWords {
         }
         // A dash is silent, or read as one, depending on the punctuation setting.
         if let status = game.status { words += ", " + status.replacingOccurrences(of: " - ", with: ", ") }
-        let when = time(snapshot.fetched)
-        return liveIsCurrent ? "Live now, \(words), as of \(when)" : "At \(when) they were \(words)"
+        return liveIsCurrent ? "Live now, \(words), as of \(time(snapshot.fetched))"
+                             : "At \(spokenMoment(snapshot.fetched)) they were \(words)"
     }
 
     private func spokenLast(_ game: FavoriteSnapshot.GameInfo) -> String {
@@ -306,6 +312,10 @@ struct FavoriteWords {
     /// A time today, or a day and a time.
     private func moment(_ date: Date) -> String {
         Calendar.current.isDate(date, inSameDayAs: now) ? time(date) : "\(day(date)) \(time(date))"
+    }
+
+    private func spokenMoment(_ date: Date) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now) ? time(date) : "\(time(date)) \(spokenDay(date))"
     }
 
     private func day(_ date: Date) -> String { dayText(date, near: "EEE", far: "MMM d", capitalized: true) }

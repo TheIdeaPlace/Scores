@@ -95,6 +95,9 @@ final class FavoriteWordsTests: XCTestCase {
         XCTAssertEqual(spoken(known, at(27, 15, 30)),
                        "Green Bay Packers. At 2:40 PM they were leading Chicago Bears 17 to 14, 5:12, 3rd Quarter.")
         XCTAssertEqual(lines(known, at(27, 15, 30))[0], "2:40 PM: vs CHI 17-14")
+        XCTAssertEqual(spoken(known, at(28, 8)),
+                       "Green Bay Packers. At 2:40 PM yesterday they were leading Chicago Bears 17 to 14, 5:12, 3rd Quarter.")
+        XCTAssertEqual(lines(known, at(28, 8))[0], "Yesterday 2:40 PM: vs CHI 17-14")
     }
 
     func testLiveWithNoScoreYet() {
@@ -137,6 +140,7 @@ final class FavoriteWordsTests: XCTestCase {
         known.updateFailed = false
         XCTAssertEqual(FavoriteWords(snapshot: known, now: at(28, 9)).notUpdated.map(plainSpaces),
                        "Not updated since Yesterday 9:00 AM")
+        XCTAssertTrue(spoken(known, at(28, 9)).hasSuffix("Friday. Not updated since 9:00 AM yesterday."))
     }
 }
 
@@ -198,13 +202,21 @@ final class FavoriteSnapshotTests: XCTestCase {
         XCTAssertNil(made.last?.status)
     }
 
+    func testASuspendedGameIsNotAResult() throws {
+        let (games, playing, now) = try liveSchedule()
+        let board = scoreboard(playing, away: 10, home: 12, status: status("post", "Suspended", "STATUS_SUSPENDED"))
+        let made = FavoriteSnapshot(team: alabama, schedule: games, scoreboard: board, now: now)
+        XCTAssertEqual(made.live?.date, playing.date)
+        XCTAssertNotEqual(made.last?.date, playing.date)
+    }
+
     /// Past its start and not begun, it's neither live nor ahead, which is all the schedule knows.
     func testALateStartIsStillTheNextGame() throws {
-        let games = try schedule("schedule_NFL_9.json")
+        let games = try schedule("schedule_NCAAF_333_live.json").filter { !$0.isInProgress }
         let upcoming = try XCTUnwrap(games.first { !$0.isCompleted && $0.timeIsKnown })
-        let late = FavoriteSnapshot(team: packers, schedule: games, scoreboard: nil, now: upcoming.date.addingTimeInterval(1200))
+        let late = FavoriteSnapshot(team: alabama, schedule: games, scoreboard: nil, now: upcoming.date.addingTimeInterval(1200))
         XCTAssertEqual(late.next?.date, upcoming.date)
-        let muchLater = FavoriteSnapshot(team: packers, schedule: games, scoreboard: nil,
+        let muchLater = FavoriteSnapshot(team: alabama, schedule: games, scoreboard: nil,
                                          now: upcoming.date.addingTimeInterval(FavoriteSnapshot.lateStart + 60))
         XCTAssertNotEqual(muchLater.next?.date, upcoming.date)
     }
@@ -451,7 +463,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
                 let label = "\(label), \(shape.name), text \(size), \(scheme)"
                 let text = plain(try seen(view, shape, text: size, scheme: scheme, label).map(\.text).joined())
                 let missing = choices.map { lines in lines.filter { !text.contains(plain($0)) } }
-                XCTAssertTrue(missing.contains([]), "\(label): missing \(missing.min { $0.count < $1.count } ?? [])")
+                XCTAssertTrue(missing.contains { $0.isEmpty }, "\(label): missing \(missing.min { $0.count < $1.count } ?? [])")
             }
         }
     }
@@ -489,7 +501,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
             let words = FavoriteWords(snapshot: snapshot, now: now)
             // iOS doesn't let the Lock Screen's text grow as far.
             let view = FavoriteTeamLockView(content: .teams([snapshot], more: 0), now: now).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            try check(view, lock[0], name, oneOf: [[words.name] + words.lines])
+            try check(view, lock[0], name, oneOf: [[snapshot.team.displayName] + words.lines])
         }
     }
 
@@ -498,9 +510,10 @@ final class FavoriteWidgetPictureTests: XCTestCase {
         for shape in medium + large {
             // At least the first team that's playing, whole, however large the text.
             let words = FavoriteWords(snapshot: teams[0], now: now)
-            try check(FavoriteTeamsView(content: .teams(teams, more: 0), now: now), shape, "four teams", oneOf: [[words.name, words.line]])
+            try check(FavoriteTeamsView(content: .teams(teams, more: 0), now: now), shape, "four teams",
+                      oneOf: [[words.name, words.line], [words.shortName, words.line]])
             try check(FavoriteTeamsView(content: .teams([teams[1]], more: 0), now: now), shape, "one team",
-                      oneOf: Array(choices(teams[1]).prefix(2)))
+                      oneOf: choices(teams[1]))
         }
     }
 
@@ -519,7 +532,7 @@ final class FavoriteWidgetPictureTests: XCTestCase {
     }
 
     func testMessages() throws {
-        for content in [FavoritesContent.noFavorites, .openApp, .locked] {
+        for content in [FavoritesContent.noFavorites, .openApp, .locked, .loading] {
             let message = try XCTUnwrap(content.message)
             for shape in small {
                 try check(FavoriteTeamView(content: content, now: now), shape, message.title, oneOf: [[message.title, message.detail]])

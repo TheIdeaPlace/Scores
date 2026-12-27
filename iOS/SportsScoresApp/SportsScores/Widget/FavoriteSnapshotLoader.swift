@@ -14,6 +14,8 @@ struct FavoriteSnapshotLoader {
     var schedule: (FavoriteTeam) async throws -> [ScheduleGame]
     /// The scoreboard's copy of one game, for its score while it's played.
     var scoreboardGame: (String, Sport) async throws -> Game
+    /// Told of each new answer as it comes, so it's kept even if iOS stops the widget partway.
+    var didLoad: (FavoriteSnapshot) -> Void = { _ in }
 
     /// The most teams a widget asks about. The largest size shows fewer.
     static let mostTeams = 10
@@ -30,11 +32,13 @@ struct FavoriteSnapshotLoader {
         config.timeoutIntervalForRequest = 10
         config.timeoutIntervalForResource = 15
         config.urlCache = nil
-        let espn = ESPNAPIService(session: URLSession(configuration: config))
+        let session = URLSession(configuration: config)
+        let espn = ESPNAPIService(session: session)
+        let cfl = CFLAPIService(session: session)
         return FavoriteSnapshotLoader(
             schedule: { team in
                 team.sport.usesCFLSource
-                    ? try await CFLAPIService.shared.fetchSchedule(teamId: team.id)
+                    ? try await cfl.fetchSchedule(teamId: team.id)
                     : try await espn.fetchFavoriteCardSchedule(teamId: team.id, sport: team.sport)
             },
             scoreboardGame: { id, sport in try await espn.fetchScoreboardGame(id: id, sport: sport) }
@@ -63,6 +67,7 @@ struct FavoriteSnapshotLoader {
             }
             if clock().timeIntervalSince(started) < Self.timeLimit, let new = try? await fetch(team, now: now) {
                 known[team.widgetKey] = new
+                didLoad(new)
                 snapshots.append(new)
             } else if var old = before {
                 old.updateFailed = true

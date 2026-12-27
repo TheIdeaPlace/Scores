@@ -363,8 +363,8 @@ jobs:
       always() &&
       needs.platforms.outputs.ios == 'true' &&
       (needs.build-upload.result == 'success' || inputs.existing_build != '') &&
-      (github.ref_type == 'tag' || inputs.upload || inputs.existing_build != '') &&
-      (github.ref_type == 'tag' || inputs.external || inputs.existing_build != '')
+      (github.event_name == 'push' || inputs.upload || inputs.existing_build != '') &&
+      (github.event_name == 'push' || inputs.external || inputs.existing_build != '')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
