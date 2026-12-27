@@ -153,7 +153,8 @@ struct LeagueScoresView: View {
     private func beside(_ name: String, _ caption: String, _ spoken: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             title(name, spoken)
-            Text(caption).font(.caption).lineLimit(1).accessibilityHidden(true)
+            // Whole, or the name would take half the line and leave it cut off.
+            Text(caption).font(.caption).fixedSize().accessibilityHidden(true)
             update
         }
     }
