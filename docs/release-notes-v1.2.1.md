@@ -1,35 +1,22 @@
-## What's New in Version 1.2.1
+## Three new widgets
 
-Division standings now come straight from ESPN on both apps, and a team leading its division is said
-as "Leader" instead of a dash your screen reader skipped.
+### iPhone: What's new
 
-### Windows
+Sports Scores Fast now has three widgets, so you can check scores without opening the app.
 
-**Standings**
-- **Games back and order come from ESPN.** MLB, NFL, NBA and NHL standings use ESPN's own divisions,
-  its order (which applies each league's tiebreakers to teams level on record) and its games back.
-  Figures read as ESPN writes them: "6", not "6.0".
-- **A leader's games back reads "Leader".** It was a dash, which JAWS and NVDA don't speak at their
-  usual punctuation setting, so a leader's games back was silent. Teams level at the top are both
-  leaders. In college standings it reads "0", since college games back counts from the conference's
-  top seed. A game's own Standings tab follows the same rule.
-- **NBA and NHL division tables say their conference** as you arrive ("Central, Western Conference,
-  Standings"), since both leagues have a Central and a Pacific. Their tabs are named by division
-  alone: "Atlantic", not "Eastern Conference Atlantic".
-- **MLB wild card:** a division leader's position reads "Leader" and its wild card games back "N/A",
-  and a team outside the playoff spots reads "Not in a playoff spot" instead of a dash.
-- No team can drop out of its division because ESPN changed its abbreviation.
+- League Scores (small, medium and large): the games for a league you pick, as many as fit. Live games come first, then today's results, then games to come. It starts with the NFL. To pick another league, use Edit Widget on the widget. You can have more than one, each with its own league.
+- Favorite Teams (medium and large): your favorite teams from Team Hub, each with its live score, or its last result and next game.
+- Favorite Team (small, and the Lock Screen): one favorite team, the first in your list or another you choose with Edit Widget.
 
-### iPhone: Standings
+To add one, press and hold an empty spot on the Home Screen, choose Edit, then Add Widget, and search for Sports Scores Fast. The two favorites widgets need a favorite team, which you add in Team Hub.
 
-- **Games back is counted from the division leader.** The NFL, NBA and NHL standings showed games
-  back from the conference leader under each division's heading, so a team leading its division
-  could read as behind: Denver showed 0.5 back while leading the AFC West. Divisions, their order and
-  their games back now come from ESPN, and teams level on record are in ESPN's order, which applies
-  each league's tiebreakers, rather than an order that could change from one look to the next.
-- **A leader's games back reads "Leader"** instead of a dash VoiceOver skipped. In college standings
-  it reads "0", since college games back counts from the conference's top seed. A game's own
-  Standings section does the same.
-- **NBA records** show in full (such as 8-3) in every row.
-- **MLB wild card:** a division leader's games back reads "N/A", and the team at the cut line "0".
-- **CFL standings** read "N/A" for games back, which the CFL's data doesn't have, instead of a dash.
+Select a game or a team to open it in the app. The small League Scores widget opens the league.
+
+iOS decides when a widget updates by itself, usually every 15 minutes or more, so League Scores says what time its scores are from. Its Update scores button gets new scores right away.
+
+### iPhone: Please try
+
+- With VoiceOver, does each game or team make sense read on its own? Is anything in the reading order in the way?
+- During live games, does Update scores get you newer scores?
+- Does selecting a game or team open the right one?
+- At your text size, is anything cut off?

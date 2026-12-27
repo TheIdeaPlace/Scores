@@ -31,7 +31,7 @@ import requests
 API = "https://api.appstoreconnect.apple.com/v1"
 PROCESSING_TIMEOUT = 75 * 60
 WHAT_TO_TEST_LIMIT = 4000
-LOOK_ONLY = True
+LOOK_ONLY = False
 
 
 def token():
