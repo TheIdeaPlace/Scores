@@ -17,11 +17,25 @@ struct SportsScoresApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .barsAcrossTheTopAndBottom()
                 .environmentObject(appSettings)
                 .environmentObject(monitoring)
         }
         .onChange(of: scenePhase) { _, newPhase in
             AppLifecycle.handlePhaseChange(newPhase)
+        }
+    }
+}
+
+private extension View {
+    /// Built with Xcode 27, iOS puts the bars' buttons down the side of a folding iPhone, where the
+    /// Back button has no accessibility label. Across the top it's labelled with where it goes.
+    @ViewBuilder
+    func barsAcrossTheTopAndBottom() -> some View {
+        if #available(iOS 27.1, *) {
+            toolbarVerticalBehavior(.disabled)
+        } else {
+            self
         }
     }
 }
