@@ -9,6 +9,14 @@
 import AppIntents
 import SwiftUI
 import WidgetKit
+import os
+
+func probeMemory(_ what: String) {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+    withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { _ = task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) } }
+    Logger(subsystem: "probe", category: "mem").notice("PROBE \(what, privacy: .public) now \(info.phys_footprint / 1024) KB peak \(info.ledger_phys_footprint_peak / 1024) KB")
+}
 
 // MARK: - Choosing the league
 
@@ -82,8 +90,11 @@ struct LeagueScoresProvider: AppIntentTimelineProvider {
         let now = Date()
         let league = self.league(configuration)
         let settings = WidgetSettings.read()
+        probeMemory("start \(league.rawValue) \(context.family) chosen \(configuration.league?.id ?? "none")")
+        defer { probeMemory("made \(league.rawValue) \(context.family)"); let f = "\(context.family)"; DispatchQueue.global().asyncAfter(deadline: .now() + 4) { probeMemory("later \(league.rawValue) \(f)") } }
         let board = await LeagueBoardLoader.live(settings).load(league, known: LeagueBoardStore.read(league), now: now)
         if let board, !board.updateFailed { LeagueBoardStore.save(board) }
+        probeMemory("loaded \(league.rawValue) \(board?.total ?? -1) games")
         let entries = LeagueTimeline.moments(for: board, now: now).map {
             LeagueEntry(date: $0, league: league, content: board.map(LeagueContent.board) ?? .failed, names: settings.teamNames)
         }

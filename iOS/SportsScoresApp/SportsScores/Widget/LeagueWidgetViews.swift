@@ -67,8 +67,7 @@ struct LeagueScoresView: View {
                     }
                 }
             case .board(let board):
-                let words = LeagueWords(board: board, now: now)
-                message("No games in the next week.", caption: words.caption(showing: 0), spoken: words.spokenHeading(showing: 0))
+                message("No games in the next week.", LeagueWords(board: board, now: now))
             case .failed:
                 message("Can't get scores right now.")
             case .loading:
@@ -94,7 +93,7 @@ struct LeagueScoresView: View {
 
     private func list(_ words: LeagueWords, count: Int, _ style: Style, captioned: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            heading(caption: captioned ? words.caption(showing: count) : nil, spoken: words.spokenHeading(showing: count))
+            heading(words, showing: count, captioned: captioned)
             ForEach(words.board.games.prefix(count)) { game in
                 if size == .small {
                     // The small size opens one thing, wherever it's touched: the league.
@@ -134,62 +133,69 @@ struct LeagueScoresView: View {
 
     // MARK: Heading
 
-    private func heading(caption: String?, spoken: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Group {
-                if let caption, size != .small {
-                    ViewThatFits(in: .horizontal) {
-                        beside(league.widgetTitle, caption)
-                        beside(league.shortWidgetTitle, caption)
-                        stacked(caption)
-                    }
-                } else {
-                    stacked(caption)
+    private func heading(_ words: LeagueWords? = nil, showing count: Int = 0, captioned: Bool = true) -> some View {
+        let spoken = words?.spokenHeading(showing: count) ?? "\(league.widgetTitle) scores."
+        return Group {
+            if let words, captioned, size != .small {
+                ViewThatFits(in: .horizontal) {
+                    beside(league.widgetTitle, words.caption(showing: count), spoken)
+                    beside(league.shortWidgetTitle, words.caption(showing: count), spoken)
+                    stacked(words.shortCaption(showing: count), spoken)
                 }
+            } else {
+                stacked(captioned ? words?.shortCaption(showing: count) : nil, spoken)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken)
-            .accessibilityAddTraits(.isHeader)
-
-            Button(intent: UpdateScoresIntent()) {
-                Image(systemName: "arrow.clockwise").font(.footnote.bold()).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Update scores")
         }
         // Its own width doesn't count when choosing between one line a game and two.
-        .frame(idealWidth: 0, maxWidth: .infinity)
+        .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
-    private func beside(_ name: String, _ caption: String) -> some View {
+    private func beside(_ name: String, _ caption: String, _ spoken: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            title(name)
-            Spacer(minLength: 0)
-            Text(caption).font(.caption).lineLimit(1)
+            title(name, spoken)
+            Text(caption).font(.caption).lineLimit(1).accessibilityHidden(true)
+            update
         }
     }
 
-    private func stacked(_ caption: String?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title(league.shortWidgetTitle)
-                // A long name, such as "Champions League", would have to shrink too far.
-                .dynamicTypeSize(...(league.shortWidgetTitle.count > 8 ? DynamicTypeSize.xxLarge : .accessibility5))
+    private func stacked(_ caption: String?, _ spoken: String) -> some View {
+        // A long name, such as "Champions League", would have to shrink too far to fit larger.
+        let isLong = league.shortWidgetTitle.count >= 8
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                title(league.shortWidgetTitle, spoken).dynamicTypeSize(...(isLong ? DynamicTypeSize.large : .accessibility5))
+                update
+            }
             if let caption {
-                Text(caption).font(size == .small ? .caption2 : .caption).lineLimit(1).minimumScaleFactor(0.6)
+                Text(caption).font(size == .small ? .caption2 : .caption).lineLimit(1).minimumScaleFactor(0.5).accessibilityHidden(true)
             }
         }
     }
 
-    private func title(_ text: String) -> some View {
+    /// The heading's words for VoiceOver are on the name, and say what the caption does and more.
+    private func title(_ text: String, _ spoken: String) -> some View {
         Text(text).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var update: some View {
+        Button(intent: UpdateScoresIntent()) {
+            // A larger area to touch than the arrow, without taking a game's room.
+            Image(systemName: "arrow.clockwise").font(.footnote.bold())
+                .padding(10).contentShape(Rectangle()).padding(-10)
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityLabel("Update scores")
     }
 
     // MARK: No games
 
-    private func message(_ text: String, caption: String? = nil, spoken: String? = nil) -> some View {
+    private func message(_ text: String, _ words: LeagueWords? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            heading(caption: caption, spoken: spoken ?? "\(league.widgetTitle) scores.")
+            heading(words)
             Text(text).font(.subheadline).minimumScaleFactor(0.5)
         }
     }

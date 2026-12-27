@@ -9,7 +9,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   e2e:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, xcode-27]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -28,12 +32,27 @@ jobs:
           codesign -d --entitlements - --xml "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/SportsScores.app" 2>&1 | tail -5
           run() { xcodebuild "${common[@]}" test-without-building "$@" 2>&1 | grep -E "^E2E|WIDGET|error:|Test Case.*(passed|failed|skipped)|Executed|TEST" ; }
           echo "== share"; run -only-testing:SportsScoresTests/FavoritesShareTests -only-testing:SportsScoresTests/LeagueLinkTests
-          ( while true; do for p in $(pgrep -f 'SportsScoresWidget.appex/SportsScoresWidget'); do footprint -p $p 2>/dev/null | grep -iE "phys_footprint|Footprint:" | head -2; done; sleep 4; done ) > mem.log 2>&1 &
+          ( while true; do for p in $(pgrep -f 'SportsScoresWidget.appex/SportsScoresWidget'); do footprint -p $p 2>/dev/null | grep -iE "phys_footprint" | head -2; done; sleep 4; done ) > mem.log 2>&1 &
           echo "== place"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test4PlaceLeague
-          echo "== update and open"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test5UpdateAndOpenGame
           echo "== choose"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test6ChooseLeague
+          echo "== update and open"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test5UpdateAndOpenGame
+          echo "== probe"; xcrun simctl spawn "$device" log show --last 40m --style compact --predicate 'subsystem == "probe"' | grep PROBE | cut -c1-19,60-400 | tail -120
           xcrun simctl ui "$device" appearance dark; xcrun simctl ui "$device" content_size accessibility-extra-extra-extra-large; sleep 5
           echo "== largest text, dark"; run -only-testing:SportsScoresUITests/WidgetE2ETests/test7Read
           echo "== memory"; sort mem.log | uniq -c | sort -k3 | tail -12
           echo "== crashes"; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i sports
           exit 0
+  units:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: |
+          set +e; set -uo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          xcrun simctl list devices | grep "$device"
+          only=(); for c in LeagueBoardTests LeagueWordsTests LeagueBoardLoaderTests LeagueLinkTests LeagueWidgetPictureTests FavoriteWidgetPictureTests FavoriteWordsTests; do only+=(-only-testing:SportsScoresTests/$c); done
+          xcodebuild -project iOS/SportsScoresApp/SportsScores.xcodeproj -scheme SportsScores -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO test "${only[@]}" 2>&1 | grep -E "error:|WIDGET|LEAGUE|Executed|TEST"

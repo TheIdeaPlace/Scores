@@ -190,22 +190,31 @@ final class WidgetE2ETests: XCTestCase {
     }
 
     func test6ChooseLeague() {
-        let running = app(); running.launch(); sleep(3)
-        guard let head = find("a league heading", { self.heading }) else { return XCTFail("no league widget") }
-        head.press(forDuration: 1.6); sleep(2)
-        if !tapFirst(["Edit Widget"], in: springboard) { say(springboard.debugDescription); return XCTFail("no Edit Widget") }
-        sleep(3)
-        read("edit widget")
-        for line in springboard.debugDescription.split(separator: "\n").filter({ $0.contains("eague") || $0.contains("NFL") }).prefix(20) { say("  EDIT " + line.trimmingCharacters(in: .whitespaces)) }
-        let row = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'NFL Football'")).allElementsBoundByIndex.last { $0.isHittable }
-        row?.tap(); sleep(3)
-        read("leagues")
-        let nba = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == 'NBA Basketball'")).allElementsBoundByIndex.last { $0.isHittable }
-        guard let nba else { say(springboard.debugDescription); return XCTFail("no NBA in the list") }
-        nba.tap(); sleep(3)
-        XCUIDevice.shared.press(.home); sleep(10)
-        XCUIDevice.shared.press(.home); sleep(2)
-        for page in 1...4 { widgets("chosen page \(page)"); springboard.swipeLeft(); sleep(1) }
+        for (kind, league) in [("Update scores", "Premier League"), ("again", "NCAA Men's Basketball")] {
+            XCUIDevice.shared.press(.home); sleep(2)
+            XCUIDevice.shared.press(.home); sleep(2)
+            let heads = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'scores, as of'")).allElementsBoundByIndex.filter { $0.isHittable }
+            say("\(kind) headings: \(heads.map(\.label))")
+            guard let head = kind == "again" ? heads.first : heads.last else { return XCTFail("no league widget") }
+            head.press(forDuration: 1.6); sleep(2)
+            if !tapFirst(["Edit Widget"], in: springboard) { say(springboard.debugDescription); return XCTFail("no Edit Widget") }
+            sleep(3)
+            let row = springboard.buttons.matching(NSPredicate(format: "label == 'NFL Football'")).allElementsBoundByIndex.last { $0.isHittable }
+            say("row \(row?.label ?? "none")")
+            row?.tap(); sleep(3)
+            let choice = springboard.descendants(matching: .any).matching(NSPredicate(format: "label == %@", league)).allElementsBoundByIndex.filter { $0.isHittable }
+            say("choices \(choice.map { "\($0.elementType.rawValue) \($0.frame)" })")
+            guard let one = choice.last else { say(springboard.debugDescription); return XCTFail("no \(league) in the list") }
+            one.tap(); sleep(3)
+            read("after choosing \(league)")
+            // Beside the sheet, which closes it.
+            springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap(); sleep(3)
+            read("after closing")
+            XCUIDevice.shared.press(.home); sleep(12)
+            widgets("chosen \(league)")
+            read("chosen \(league)")
+            XCTAssertTrue(springboard.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", league + " scores")).firstMatch.exists, "\(league) isn't shown")
+        }
     }
 
     func test7Read() {
