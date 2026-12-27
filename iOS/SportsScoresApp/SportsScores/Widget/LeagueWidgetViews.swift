@@ -87,7 +87,7 @@ struct LeagueScoresView: View {
         let most = min(words.board.games.count, size.mostGames)
         return ViewThatFits(in: .vertical) {
             ForEach((1...most).reversed(), id: \.self) { list(words, count: $0, style) }
-            // The largest text in the small size has room for a game or for when it's from.
+            // The largest text can leave room for a game or for when it's from, not both.
             list(words, count: 1, style, captioned: false)
         }
     }
@@ -137,26 +137,14 @@ struct LeagueScoresView: View {
     private func heading(caption: String?, spoken: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Group {
-                if size == .small {
-                    VStack(alignment: .leading, spacing: 0) {
-                        // "NCAA Men's Basketball" has no room here.
-                        title(league.isCollegeSport ? league.rawValue : league.widgetTitle)
-                        if let caption { Text(caption).font(.caption2).lineLimit(1).minimumScaleFactor(0.6) }
+                if let caption, size != .small {
+                    ViewThatFits(in: .horizontal) {
+                        beside(league.widgetTitle, caption)
+                        beside(league.shortWidgetTitle, caption)
+                        stacked(caption)
                     }
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            title(league.widgetTitle)
-                            Spacer(minLength: 0)
-                            Text(caption ?? "").font(.caption).lineLimit(1)
-                        }
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            title(league.rawValue)
-                            Spacer(minLength: 0)
-                            Text(caption ?? "").font(.caption).lineLimit(1)
-                        }
-                        title(league.rawValue)
-                    }
+                    stacked(caption)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,8 +162,27 @@ struct LeagueScoresView: View {
         .frame(idealWidth: 0, maxWidth: .infinity)
     }
 
+    private func beside(_ name: String, _ caption: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            title(name)
+            Spacer(minLength: 0)
+            Text(caption).font(.caption).lineLimit(1)
+        }
+    }
+
+    private func stacked(_ caption: String?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title(league.shortWidgetTitle)
+                // A long name, such as "Champions League", would have to shrink too far.
+                .dynamicTypeSize(...(league.shortWidgetTitle.count > 8 ? DynamicTypeSize.xxLarge : .accessibility5))
+            if let caption {
+                Text(caption).font(size == .small ? .caption2 : .caption).lineLimit(1).minimumScaleFactor(0.6)
+            }
+        }
+    }
+
     private func title(_ text: String) -> some View {
-        Text(text).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.6)
+        Text(text).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.5)
     }
 
     // MARK: No games

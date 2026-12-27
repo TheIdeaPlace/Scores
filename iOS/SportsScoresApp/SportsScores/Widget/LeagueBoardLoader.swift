@@ -42,20 +42,28 @@ struct LeagueBoardLoader {
         }
     }
 
+    /// Time ran out before it had looked everywhere, which isn't the same as no games.
+    private struct OutOfTime: Error {}
+
     private func fetch(_ league: Sport, now: Date) async throws -> [Game] {
+        let started = Date()
         if league.usesWeekNavigation { return try await games(league, nil) }
         let today = ScoreboardDay.today(now: now)
         let todays = try await games(league, today).filter { ScoreboardDay.belongsOnToday($0, now: now) }
         guard todays.isEmpty else { return todays }
-        async let next = nearest(league, from: today, days: Array(1...Self.daysAhead))
-        async let last = nearest(league, from: today, days: (1...Self.daysBack).map { -$0 })
+        async let next = nearest(league, from: today, days: Array(1...Self.daysAhead), started: started)
+        async let last = nearest(league, from: today, days: (1...Self.daysBack).map { -$0 }, started: started)
+        let (back, ahead) = (try? await last, try? await next)
+        let found = (back ?? []) + (ahead ?? [])
+        // What one way found is worth showing. Nothing is only true when both looked.
+        if found.isEmpty && (back == nil || ahead == nil) { throw OutOfTime() }
         var seen: Set<String> = []
-        return try await (last + next).filter { seen.insert($0.id).inserted }
+        return found.filter { seen.insert($0.id).inserted }
     }
 
-    private func nearest(_ league: Sport, from today: Date, days: [Int]) async throws -> [Game] {
-        let started = Date()
-        for day in days where Date().timeIntervalSince(started) < Self.timeLimit {
+    private func nearest(_ league: Sport, from today: Date, days: [Int], started: Date) async throws -> [Game] {
+        for day in days {
+            guard Date().timeIntervalSince(started) < Self.timeLimit else { throw OutOfTime() }
             guard let date = Calendar.current.date(byAdding: .day, value: day, to: today) else { continue }
             let found = try await games(league, date)
             if !found.isEmpty { return found }
@@ -68,29 +76,27 @@ struct LeagueBoardLoader {
 
 enum LeagueTimeline {
     /// Each drawing costs memory, and iOS usually asks again before more than a few are used.
-    static let mostMoments = 8
+    static let mostStarts = 5
 
     /// When to ask again. iOS may take longer.
     static func nextUpdate(for board: LeagueBoard?, now: Date) -> Date {
         let soon = now.addingTimeInterval(15 * 60)
-        guard let board, !board.updateFailed, !board.games.contains(where: { $0.widgetPhase == .live }) else { return soon }
-        let starts = board.games
-            .filter { $0.widgetPhase == .upcoming && $0.timeValid != false && $0.date > now.addingTimeInterval(-FavoriteSnapshot.lateStart) }
-            // Just after the start, or every quarter hour while it's late.
-            .map { max($0.date.addingTimeInterval(3 * 60), soon) }
-        return (starts + [now.addingTimeInterval(FavoriteSnapshotLoader.goodFor)]).min()!
+        guard let board, !board.updateFailed, !board.isUnderWay else { return soon }
+        // Just after the start, or every quarter hour while it's late.
+        let start = board.firstStart.map { max($0.addingTimeInterval(3 * 60), soon) }
+        return min(start ?? .distantFuture, now.addingTimeInterval(FavoriteSnapshotLoader.goodFor))
     }
 
-    /// The moments the words change on their own: a live score getting old, a game's start,
-    /// and midnight.
+    /// The moments the words change on their own: a game's start, the scores getting old, and
+    /// midnight. Two days of them, in case iOS doesn't let the widget update.
     static func moments(for board: LeagueBoard?, now: Date) -> [Date] {
         guard let board else { return [now] }
-        var dates = Set(board.games.filter { $0.widgetPhase == .upcoming && $0.timeValid != false }.map(\.date))
-        if board.live > 0 { dates.insert(board.fetched.addingTimeInterval(FavoriteWords.liveFor)) }
+        let starts = Set(board.games.filter { $0.widgetPhase == .upcoming && $0.timeValid != false && $0.date > now }.map(\.date))
         let day = Calendar.current.startOfDay(for: now)
-        for days in 1...2 { Calendar.current.date(byAdding: .day, value: days, to: day).map { _ = dates.insert($0) } }
+        let midnights = [1, 2].compactMap { Calendar.current.date(byAdding: .day, value: $0, to: day) }
+        let dates = Set(starts.sorted().prefix(mostStarts) + midnights + [board.fetched.addingTimeInterval(FavoriteWords.liveFor)])
         let end = now.addingTimeInterval(2 * 24 * 3600)
-        return [now] + dates.filter { $0 > now && $0 <= end }.sorted().prefix(mostMoments - 1)
+        return [now] + dates.filter { $0 > now && $0 <= end }.sorted()
     }
 }
 

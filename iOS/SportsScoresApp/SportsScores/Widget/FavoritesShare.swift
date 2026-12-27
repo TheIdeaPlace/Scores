@@ -84,7 +84,7 @@ private struct SharedItem {
     }
 
     func read() -> (status: OSStatus, data: Data?) {
-        var query = query
+        var query = self.query
         query[kSecReturnData] = true
         query[kSecMatchLimit] = kSecMatchLimitOne
         var found: CFTypeRef?
