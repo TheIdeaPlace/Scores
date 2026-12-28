@@ -83,7 +83,11 @@ To upload without a release:
    wins; it has to be higher than the last build of that version, or Apple
    rejects the upload.
 4. **Marketing version**: leave blank to use `VERSION` (its first three parts).
-5. Run. On success the build appears in App Store Connect / TestFlight (Processing for
+5. **Upload**: untick for a trial run, which builds, signs and checks but sends nothing.
+6. **Internal notes file**: optional, a file in the repo with What to Test text for internal
+   testers.
+7. Run. A second job (`internal-testflight`) waits for Apple and says when internal testers
+   have the build. On success the build appears in App Store Connect / TestFlight (Processing for
    ~5–15 min), after which you can add it to a TestFlight group or submit it for App
    Store review. The `.ipa` is also saved as a run artifact.
 
@@ -104,8 +108,12 @@ The API key needs the App Manager or Admin role to manage TestFlight groups.
 
 ## Notes
 
-- **Signing is automatic:** the ASC API key lets `xcodebuild` create/download the App
-  Store provisioning profile; the imported `.p12` provides the distribution identity.
+- **Signing needs nothing by hand:** `appstore_profile.py` finds or creates an App Store
+  provisioning profile for the app and one for its widget (`com.sportsscores.app.widget`,
+  which it registers the first time); the imported `.p12` provides the distribution identity.
+- **The widget reads the favorite teams from a shared keychain group**, not an App Group,
+  because App Store Connect's API can't tie an App Group to an app. The run checks that both
+  signatures carry the group, since a build without it looks fine and shows no teams.
 - **App Store submission stays manual.** Release tags send the build to TestFlight
   testers (see *External testers*), but submitting a version for App Store review is
   done in App Store Connect.

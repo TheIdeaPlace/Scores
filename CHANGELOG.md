@@ -16,6 +16,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   VoiceOver heading, each team is one element that opens its schedule, and it's all words, with no cut line to
   see. After the regular season it shows the final seeds. The nightly feed check covers the seeds and the
   clinch wording, on this season and last.
+- **iPhone: widgets for your favorite teams.** Favorite Teams (medium and large) lists the favorites from
+  Team Hub, as many as fit, and Favorite Team (small, and the Lock Screen's rectangle) shows one: the first,
+  or another chosen in its settings. Each has the live score, or else the last result and the next game, by
+  the same rule as the team's card in Team Hub. VoiceOver reads each team as one element, in sentences
+  ("Last game, lost 19 to 21 at Chicago Bears, Friday"), and activating it opens the team in the app. iOS
+  decides when a widget updates, so a live score says what time it's from, and one over 45 minutes old
+  stops saying "live now". Larger text shows fewer teams rather than cutting any off.
+- **iPhone: a widget for a whole league's scores.** League Scores (small, medium and large) shows the league
+  picked with Edit Widget, the NFL until then: any league in Live Scores, or the CFL. It shows as many games
+  as fit and its heading says how many of how many. Live games come first, then today's results, then today's
+  games to come, then the nearest other days', and college games with a ranked team come before the others.
+  Football goes by the week, and a league with no games today shows its last and next days with some.
+  VoiceOver reads each game as one element ("Chicago Bears 14 at Green Bay Packers 17. Live, 5:12, 3rd
+  Quarter"), with the names as set in Settings, and activating it opens the game, except in the small size,
+  which opens the league. An Update Scores button in the widget gets new scores at once, since iOS updates
+  widgets on its own only every 15 minutes or more.
 
 ### In Progress
 - **Game Wrap Up Feature**: ESPN text processing and game story extraction (under construction)

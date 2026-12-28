@@ -55,9 +55,15 @@ targets:
       - path: SportsScores
         excludes:
           - "**/.DS_Store"
+    dependencies:
+      - target: SportsScoresWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sportsscores.app
+        # The keychain group the widget reads the favorite teams from. See FavoritesShare.swift.
+        CODE_SIGN_ENTITLEMENTS: SportsScores/SportsScores.entitlements
+        # Set by ios-release.yml, which signs with a profile for each target. Empty anywhere else.
+        PROVISIONING_PROFILE_SPECIFIER: $(SCORES_APP_PROFILE)
         INFOPLIST_KEY_CFBundleDisplayName: "Sports Scores Fast"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
@@ -84,6 +90,72 @@ targets:
         MARKETING_VERSION: 1.2.1
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_EMIT_LOC_STRINGS: YES
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: YES
+
+  # The Home Screen and Lock Screen widgets. It builds the app's own models and services, the
+  # ones ESPNAPIService needs, so both read ESPN the same way. Foundation only: a file here that
+  # needs UIKit or the app's settings belongs in the app alone.
+  SportsScoresWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SportsScoresWidget
+      - path: SportsScores/Widget
+      - path: SportsScores/Settings/TeamNamePreference.swift
+      - path: SportsScores/Utilities/Collection+Safe.swift
+      - path: SportsScores/Utilities/ScoreboardDay.swift
+      - path: SportsScores/Models/BoxScoreTables.swift
+      - path: SportsScores/Models/DivisionStandings.swift
+      - path: SportsScores/Models/Draft.swift
+      - path: SportsScores/Models/ESPNAPIResponseModels.swift
+      - path: SportsScores/Models/FavoriteCardGames.swift
+      - path: SportsScores/Models/Game.swift
+      - path: SportsScores/Models/GameDetails.swift
+      - path: SportsScores/Models/Golf.swift
+      - path: SportsScores/Models/GolfAPIModels.swift
+      - path: SportsScores/Models/GolfRules.swift
+      - path: SportsScores/Models/LeagueVenues.swift
+      - path: SportsScores/Models/News.swift
+      - path: SportsScores/Models/OnIce.swift
+      - path: SportsScores/Models/PlayoffPicture.swift
+      - path: SportsScores/Models/Postseason.swift
+      - path: SportsScores/Models/Racing.swift
+      - path: SportsScores/Models/RacingAPIModels.swift
+      - path: SportsScores/Models/Schedule.swift
+      - path: SportsScores/Models/SeasonCalendar.swift
+      - path: SportsScores/Models/Sport.swift
+      - path: SportsScores/Models/Standings.swift
+      - path: SportsScores/Models/StatGlossary.swift
+      - path: SportsScores/Models/TeamHubModels.swift
+      - path: SportsScores/Models/TeamStatCatalog.swift
+      - path: SportsScores/Models/Transaction.swift
+      - path: SportsScores/Models/TransactionPaging.swift
+      - path: SportsScores/Models/WorldCup.swift
+      - path: SportsScores/Services/CFLAPIService.swift
+      - path: SportsScores/Services/ESPNAPIService.swift
+      - path: SportsScores/Services/PlayAudioGeometry.swift
+      - path: SportsScores/Services/ScheduleCacheStore.swift
+      - path: SportsScores/Services/TeamStatsStore.swift
+      - path: SportsScores/Services/VenueCacheStore.swift
+    settings:
+      base:
+        PRODUCT_NAME: SportsScoresWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.sportsscores.app.widget
+        CODE_SIGN_ENTITLEMENTS: SportsScores/SportsScores.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: $(SCORES_WIDGET_PROFILE)
+        INFOPLIST_FILE: SportsScoresWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Sports Scores Fast"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        # The same launch-crash guard as the app's, above.
+        ENABLE_PREVIEWS: NO
+        ENABLE_DEBUG_DYLIB: NO
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: P887QF74N8
+        CURRENT_PROJECT_VERSION: 40
+        MARKETING_VERSION: 1.2.1
         SUPPORTS_MACCATALYST: YES
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: YES
 

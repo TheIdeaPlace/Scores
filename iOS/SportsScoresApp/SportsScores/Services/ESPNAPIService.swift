@@ -164,6 +164,16 @@ class ESPNAPIService {
         return try apiResponse.events.map { try Game(from: $0, seasonType: seasonType) }
     }
 
+    /// One game as the scoreboard has it, with its score while it's played. A schedule gives
+    /// none then, and `summary` has it too but with every play, far more than a widget has
+    /// memory for.
+    func fetchScoreboardGame(id: String, sport: Sport) async throws -> Game {
+        guard let url = URL(string: "\(baseURL)/\(sport.apiPath)/scoreboard/\(id)") else { throw APIError.invalidURL }
+        let (data, response) = try await session.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw APIError.invalidResponse }
+        return try Game(from: JSONDecoder().decode(APIGame.self, from: data))
+    }
+
     // MARK: - Postseason (Bowls & Playoffs)
 
     /// The URL for every game of the current postseason: the request the Windows app's

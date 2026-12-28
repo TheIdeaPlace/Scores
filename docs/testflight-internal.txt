@@ -1,0 +1,14 @@
+A league's scores in a widget
+
+New: League Scores, a widget for the Home Screen in small, medium and large. It shows the scores for a league you pick, as many games as fit. Live games come first, then today's results, then today's games to come. The heading says how many games are live and how many are showing. Select a game to open it in the app. The small size opens the league.
+
+It starts with the NFL. To pick another league, use Edit Widget on the widget. You can have more than one, each with its own league.
+
+iOS decides when a widget updates by itself, usually every 15 minutes or more. The Update scores button in the widget gets new scores right away.
+
+The two favorite teams widgets haven't changed.
+
+Please try:
+- With VoiceOver, does each game make sense read on its own? Is there anything in the reading order that's in the way?
+- During live games, does Update scores get you newer scores?
+- Does it open the right game?

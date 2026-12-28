@@ -1,4 +1,4 @@
-"""Install an App Store provisioning profile for the release build.
+"""Install the App Store provisioning profiles for the release build.
 
 The archive used automatic signing, which on a fresh CI runner has Xcode
 create a new Apple Development certificate every run. Apple caps how many an
@@ -8,13 +8,16 @@ manually with the Apple Distribution certificate the workflow already imports,
 and this script supplies the matching App Store profile through the App Store
 Connect API, so no certificate is ever created.
 
-It finds an active IOS_APP_STORE profile for the bundle id that includes the
-imported certificate, creating one if there is none, installs it where Xcode
-looks, and prints its name for PROVISIONING_PROFILE_SPECIFIER.
+For the app and for its widget, which has a bundle id of its own, it finds an
+active IOS_APP_STORE profile that includes the imported certificate, creating
+one if there is none, installs it where Xcode looks, and puts its name in the
+step's outputs for SCORES_APP_PROFILE and SCORES_WIDGET_PROFILE. The widget's
+bundle id is registered the first time.
 
 Environment:
   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   App Store Connect API key
   BUNDLE_ID                               e.g. com.sportsscores.app
+  WIDGET_BUNDLE_ID                        e.g. com.sportsscores.app.widget
   CERT_SERIAL                             serial of the imported distribution
                                           certificate, hex as openssl prints it
 """
@@ -60,16 +63,24 @@ def normalize_serial(serial):
     return re.sub(r"[^0-9A-F]", "", serial.upper()).lstrip("0")
 
 
-def main():
-    bundle = os.environ["BUNDLE_ID"]
-    serial = normalize_serial(os.environ["CERT_SERIAL"])
-
-    bundle_ids = call("GET", "/bundleIds", params={"filter[identifier]": bundle})["data"]
-    bundle_ids = [b for b in bundle_ids if b["attributes"]["identifier"] == bundle]
-    if not bundle_ids:
+def find_bundle_id(bundle, register_as=None):
+    """The bundle id's record. With a name to `register_as`, one that isn't there is added."""
+    # The filter also matches longer ids: the app's finds the widget's.
+    found = call("GET", "/bundleIds", params={"filter[identifier]": bundle, "limit": 200})["data"]
+    for b in found:
+        if b["attributes"]["identifier"] == bundle:
+            return b["id"]
+    if not register_as:
         sys.exit(f"::error::No bundle id {bundle} in the developer account.")
-    bundle_id = bundle_ids[0]["id"]
+    made = call("POST", "/bundleIds", json={"data": {
+        "type": "bundleIds",
+        "attributes": {"identifier": bundle, "name": register_as, "platform": "IOS"}}})["data"]
+    print(f"Registered bundle id {bundle}")
+    return made["id"]
 
+
+def find_certificate():
+    serial = normalize_serial(os.environ["CERT_SERIAL"])
     certs = call("GET", "/certificates", params={"limit": 200})["data"]
     cert = next((c for c in certs
                  if normalize_serial(c["attributes"].get("serialNumber", "")) == serial), None)
@@ -78,7 +89,11 @@ def main():
                  "Is DIST_CERT_P12_BASE64 a current Apple Distribution certificate?")
     print(f"Signing certificate: {cert['attributes'].get('name')} "
           f"({cert['attributes'].get('certificateType')})")
+    return cert
 
+
+def install_profile(bundle_id, cert, label):
+    """Find or create the profile, install it, and return its name."""
     profiles = call("GET", f"/bundleIds/{bundle_id}/profiles", params={"limit": 200})["data"]
     chosen = None
     for p in profiles:
@@ -96,7 +111,7 @@ def main():
     if chosen:
         print(f"Using existing profile: {chosen['attributes']['name']}")
     else:
-        name = f"Sports Scores App Store CI {time.strftime('%Y-%m-%d %H%M')}"
+        name = f"{label} App Store CI {time.strftime('%Y-%m-%d %H%M')}"
         chosen = call("POST", "/profiles", json={"data": {
             "type": "profiles",
             "attributes": {"name": name, "profileType": "IOS_APP_STORE"},
@@ -116,11 +131,22 @@ def main():
         with open(os.path.join(path, f"{uuid}.mobileprovision"), "wb") as f:
             f.write(content)
 
+    print(f"Installed profile {uuid}")
+    return chosen["attributes"]["name"]
+
+
+def main():
+    cert = find_certificate()
+    names = {
+        "profile_name": install_profile(find_bundle_id(os.environ["BUNDLE_ID"]), cert, "Sports Scores"),
+        "widget_profile_name": install_profile(
+            find_bundle_id(os.environ["WIDGET_BUNDLE_ID"], register_as="Sports Scores Fast Widget"),
+            cert, "Sports Scores Widget"),
+    }
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"profile_name={chosen['attributes']['name']}\n")
-    print(f"Installed profile {uuid}")
+            f.writelines(f"{key}={name}\n" for key, name in names.items())
 
 
 if __name__ == "__main__":
