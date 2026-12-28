@@ -4,18 +4,25 @@ permissions: {contents: read}
 jobs:
   duo:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
         with: {xcode-version: latest-stable}
       - run: |
           set +e -uo pipefail
-          device=$(xcrun simctl list devices available | grep "iPhone Duo" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          (xcrun simctl boot "$device"; xcrun simctl bootstatus "$device" | tail -1) &
-          xcodebuild -project iOS/SportsScoresApp/SportsScores.xcodeproj -scheme SportsScores -configuration Release -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > b.log 2>&1 || { tail -30 b.log; exit 1; }
-          wait
-          xcrun simctl install "$device" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/SportsScores.app"
-          brew install xcodegen > /dev/null 2>&1; (cd probe && xcodegen generate)
-          xcodebuild -project probe/Compare.xcodeproj -scheme Compare -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/ui" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO -only-testing:Compare/DuoTests test 2>&1 | grep -E "^DUO|error:|Test Case.*(passed|failed)|TEST"
+          for try in 1 2 3 4 5; do command -v xcodegen > /dev/null && break; HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen 2>&1 | tail -2; done
+          (cd probe && xcodegen generate)
+          xcodebuild -downloadPlatform iOS 2>&1 | tail -c 80; echo
+          xcrun simctl list devices available | grep -E "^--|Duo"
+          xcodebuild -project iOS/SportsScoresApp/SportsScores.xcodeproj -scheme SportsScores -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > b.log 2>&1 || { grep error: b.log; tail -30 b.log; exit 1; }
+          for os in "iOS 27.3" "iOS 27.2"; do
+            device=$(xcrun simctl list devices available "$os" | grep "iPhone Duo" | tail -1 | grep -oE "[0-9A-F]{8}-[0-9A-F-]{27}")
+            [ -n "$device" ] || { echo "DUO no iPhone Duo on $os"; continue; }
+            echo "DUO ######## $os $device"
+            xcrun simctl boot "$device"; xcrun simctl bootstatus "$device" | tail -1
+            xcrun simctl install "$device" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/SportsScores.app"
+            xcodebuild -project probe/Compare.xcodeproj -scheme Compare -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/ui" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO -only-testing:Compare/DuoTests/testNames test 2>&1 | grep -E "^DUO|error:|Test Case.*(passed|failed)|TEST"
+            xcrun simctl shutdown "$device"
+          done
           exit 0

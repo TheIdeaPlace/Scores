@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WidgetKit
 
 @main
 struct SportsScoresApp: App {
@@ -17,20 +18,13 @@ struct SportsScoresApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .barsAcrossTheTopAndBottom()
                 .environmentObject(appSettings)
                 .environmentObject(monitoring)
         }
         .onChange(of: scenePhase) { _, newPhase in
             AppLifecycle.handlePhaseChange(newPhase)
+            // Whoever just looked at the scores goes back to a widget that has them too.
+            if newPhase == .background { WidgetCenter.shared.reloadAllTimelines() }
         }
-    }
-}
-
-private extension View {
-    /// Built with Xcode 27, a folding iPhone puts the bars' buttons down the side, where the Back
-    /// button has no name for VoiceOver.
-    @ViewBuilder func barsAcrossTheTopAndBottom() -> some View {
-        if #available(iOS 27.1, *) { toolbarVerticalBehavior(.disabled) } else { self }
     }
 }

@@ -40,6 +40,11 @@ final class CFLAPIService {
     private var cachedFeed: CFLFeed?
     private var cacheTimestamp: Date?
 
+    /// The app uses `shared`. The widget passes a session that gives up sooner.
+    init(session: URLSession) {
+        self.session = session
+    }
+
     private init() {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30

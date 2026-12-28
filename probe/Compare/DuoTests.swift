@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Temporary: where the bar's buttons are on a folding iPhone, and whether they work.
@@ -21,18 +22,24 @@ final class DuoTests: XCTestCase {
         say("Back went to \(title): \(there)"); XCTAssertTrue(there)
     }
     func open(_ start: String) { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.tap(); sleep(8) }
-    func testBars() {
+    /// Every page pushed here: what Back is called, and where the other bar buttons are.
+    func testNames() {
         continueAfterFailure = true
-        app.launch(); sleep(12); bars("home")
-        open("Live Scores"); bars("Live Scores")
-        app.swipeUp(); sleep(1); bars("Live Scores, scrolled"); back(to: "Sports Scores")
+        say("iOS \(UIDevice.current.systemVersion)")
+        app.launch(); sleep(10); bars("home")
+        open("Live Scores"); bars("Live Scores"); back(to: "Sports Scores")
         open("NFL"); bars("NFL")
         let game = app.buttons.matching(NSPredicate(format: "label CONTAINS ' at '")).firstMatch
-        if game.exists { game.tap(); sleep(8); bars("Game Details"); back(to: "NFL Football") }
-        for tab in ["The Bench", "Settings", "Scores"] {
-            let b = app.buttons[tab].firstMatch
-            say("tab \(tab): \(b.exists) \(b.exists ? "\(b.frame)" : "")"); if b.exists { b.tap(); sleep(3) }
-            bars("after \(tab)")
+        if game.exists { game.tap(); sleep(6); bars("Game Details"); back(to: "NFL Football") } else { say("no game row") }
+        back(to: "Sports Scores")
+        app.buttons["The Bench"].firstMatch.tap(); sleep(3); bars("The Bench")
+        for page in ["Team Hub", "NFL Draft", "Transaction Hub", "MLB Stadiums"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", page)).firstMatch
+            if row.waitForExistence(timeout: 4), row.isHittable { row.tap(); sleep(4); bars(page); back(to: "The Bench") } else { say("not reached: \(page)") }
         }
+        app.buttons["Settings"].firstMatch.tap(); sleep(3); bars("Settings")
+        for _ in 0..<8 where !app.buttons["User Guide"].isHittable { app.swipeUp() }
+        let guide = app.buttons.matching(NSPredicate(format: "label CONTAINS 'User Guide'")).firstMatch
+        if guide.exists, guide.isHittable { guide.tap(); sleep(3); bars("User Guide"); back(to: "Settings") } else { say("not reached: User Guide") }
     }
 }

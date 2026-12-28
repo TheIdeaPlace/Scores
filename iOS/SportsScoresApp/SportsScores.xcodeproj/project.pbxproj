@@ -181,6 +181,66 @@
 		7E57A0000000000000000031 /* LeagueLeadersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A0000000000000000030 /* LeagueLeadersTests.swift */; };
 		7E57A0000000000000000041 /* TeamStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A0000000000000000040 /* TeamStatsTests.swift */; };
 		7E57A00000000000000000A1 /* GameSummaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000000A0 /* GameSummaryTests.swift */; };
+		7E57F1D6E700000000000002 /* FavoriteSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000001 /* FavoriteSnapshot.swift */; };
+		7E57F1D6E700000000000004 /* FavoriteSnapshotLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000003 /* FavoriteSnapshotLoader.swift */; };
+		7E57F1D6E700000000000006 /* FavoriteWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000005 /* FavoriteWidgetViews.swift */; };
+		7E57F1D6E700000000000008 /* FavoritesShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000007 /* FavoritesShare.swift */; };
+		7E57F1D6E70000000000000A /* WidgetLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000009 /* WidgetLink.swift */; };
+		7E57F1D6E70000000000000F /* FavoriteWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E70000000000000E /* FavoriteWidgetTests.swift */; };
+		7E57F1D6E700000000000011 /* SportsScoresWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E70000000000000C /* SportsScoresWidget.swift */; };
+		7E57F1D6E700000000000012 /* BoxScoreTables.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4C66E9B2341928A5E68224F /* BoxScoreTables.swift */; };
+		7E57F1D6E700000000000013 /* DivisionStandings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEE4CE2353099109FF62D72 /* DivisionStandings.swift */; };
+		7E57F1D6E700000000000014 /* Draft.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF309DE2E51E7352C8748699 /* Draft.swift */; };
+		7E57F1D6E700000000000015 /* ESPNAPIResponseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2796BCB4469DAC7E4FFE0E /* ESPNAPIResponseModels.swift */; };
+		7E57F1D6E700000000000016 /* FavoriteCardGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5335342D15C7443BF92907 /* FavoriteCardGames.swift */; };
+		7E57F1D6E700000000000017 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08AB11969A6D49301493C976 /* Game.swift */; };
+		7E57F1D6E700000000000018 /* GameDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E24CEFF6C7E1D434DB90C5 /* GameDetails.swift */; };
+		7E57F1D6E700000000000019 /* Golf.swift in Sources */ = {isa = PBXBuildFile; fileRef = DACD1DD000CD9B7A9D3FBA99 /* Golf.swift */; };
+		7E57F1D6E70000000000001A /* GolfAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9AB71F6059AED1535F97A5 /* GolfAPIModels.swift */; };
+		7E57F1D6E70000000000001B /* GolfRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000000D0 /* GolfRules.swift */; };
+		7E57F1D6E70000000000001C /* LeagueVenues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A0000000000000000050 /* LeagueVenues.swift */; };
+		7E57F1D6E70000000000001D /* News.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C2563CBCB32601D5263CEEF /* News.swift */; };
+		7E57F1D6E70000000000001E /* OnIce.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A00000000000000010A0 /* OnIce.swift */; };
+		7E57F1D6E70000000000001F /* PlayoffPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1A7F000000000000002 /* PlayoffPicture.swift */; };
+		7E57F1D6E700000000000020 /* Postseason.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57B0E1500000000000000A /* Postseason.swift */; };
+		7E57F1D6E700000000000021 /* Racing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A123364C5844F97428FC4E90 /* Racing.swift */; };
+		7E57F1D6E700000000000022 /* RacingAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82D271FEAD8DE2FBDC83CFF8 /* RacingAPIModels.swift */; };
+		7E57F1D6E700000000000023 /* Schedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEB663233BEB6B8AC40C34A /* Schedule.swift */; };
+		7E57F1D6E700000000000024 /* SeasonCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99DDA742744EA727C60BAE7E /* SeasonCalendar.swift */; };
+		7E57F1D6E700000000000025 /* Sport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069ACD1D5C73DAD2A7D76927 /* Sport.swift */; };
+		7E57F1D6E700000000000026 /* Standings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F730ED25EF184C36C9EEC13 /* Standings.swift */; };
+		7E57F1D6E700000000000027 /* StatGlossary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A0000000000000001930 /* StatGlossary.swift */; };
+		7E57F1D6E700000000000028 /* TeamHubModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24C7FC69C8CFAB2F651990B /* TeamHubModels.swift */; };
+		7E57F1D6E700000000000029 /* TeamStatCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7442D4B0FEAEC59978A844 /* TeamStatCatalog.swift */; };
+		7E57F1D6E70000000000002A /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7BC9D746343F8C08C38ADE /* Transaction.swift */; };
+		7E57F1D6E70000000000002B /* TransactionPaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57E00000000000000188A0 /* TransactionPaging.swift */; };
+		7E57F1D6E70000000000002C /* WorldCup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20197AC616142E4CCBB6D0A /* WorldCup.swift */; };
+		7E57F1D6E70000000000002D /* CFLAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5224250F5836C04F9B9196D8 /* CFLAPIService.swift */; };
+		7E57F1D6E70000000000002E /* ESPNAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AFFA6521B030C9D6A32C28 /* ESPNAPIService.swift */; };
+		7E57F1D6E70000000000002F /* PlayAudioGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30E82D0413A6836A6E34312 /* PlayAudioGeometry.swift */; };
+		7E57F1D6E700000000000030 /* ScheduleCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89454CB0F7EC17F5781490 /* ScheduleCacheStore.swift */; };
+		7E57F1D6E700000000000031 /* TeamStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943651E22D239C3E7FEF0132 /* TeamStatsStore.swift */; };
+		7E57F1D6E700000000000032 /* VenueCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57A0000000000000000052 /* VenueCacheStore.swift */; };
+		7E57F1D6E700000000000033 /* TeamNamePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAC57811BB4C42BC2619656 /* TeamNamePreference.swift */; };
+		7E57F1D6E700000000000034 /* ScoreboardDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70572C676C1C40B4832B700 /* ScoreboardDay.swift */; };
+		7E57F1D6E700000000000035 /* FavoriteSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000001 /* FavoriteSnapshot.swift */; };
+		7E57F1D6E700000000000036 /* FavoriteSnapshotLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000003 /* FavoriteSnapshotLoader.swift */; };
+		7E57F1D6E700000000000037 /* FavoriteWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000005 /* FavoriteWidgetViews.swift */; };
+		7E57F1D6E700000000000038 /* FavoritesShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000007 /* FavoritesShare.swift */; };
+		7E57F1D6E700000000000039 /* WidgetLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000009 /* WidgetLink.swift */; };
+		7E57F1D6E70000000000003A /* Collection+Safe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CE33EAAFA4237153027182 /* Collection+Safe.swift */; };
+		7E57F1D6E70000000000003B /* SportsScoresWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E700000000000010 /* SportsScoresWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7E57F1D6E800000000000002 /* WidgetClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000001 /* WidgetClock.swift */; };
+		7E57F1D6E800000000000003 /* WidgetClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000001 /* WidgetClock.swift */; };
+		7E57F1D6E800000000000005 /* LeagueBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000004 /* LeagueBoard.swift */; };
+		7E57F1D6E800000000000006 /* LeagueBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000004 /* LeagueBoard.swift */; };
+		7E57F1D6E800000000000008 /* LeagueBoardLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */; };
+		7E57F1D6E800000000000009 /* LeagueBoardLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */; };
+		7E57F1D6E80000000000000B /* LeagueWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */; };
+		7E57F1D6E80000000000000C /* LeagueWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */; };
+		7E57F1D6E80000000000000E /* LeagueScoresWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */; };
+		7E57F1D6E800000000000010 /* WidgetGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E80000000000000F /* WidgetGameView.swift */; };
+		7E57F1D6E800000000000012 /* LeagueWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -191,7 +251,28 @@
 			remoteGlobalIDString = A9B008DFCA169D8E9BF1FAEE;
 			remoteInfo = SportsScores;
 		};
+		7E57F1D6E700000000000042 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 76E19A7D39715887A61C957C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E57F1D6E70000000000003C;
+			remoteInfo = SportsScoresWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7E57F1D6E700000000000040 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7E57F1D6E70000000000003B /* SportsScoresWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		7E57A00000000000000000B0 /* RadioLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioLinks.swift; sourceTree = "<group>"; };
@@ -370,6 +451,23 @@
 		7E57A0000000000000000040 /* TeamStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStatsTests.swift; sourceTree = "<group>"; };
 		7E57A00000000000000000A0 /* GameSummaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSummaryTests.swift; sourceTree = "<group>"; };
 		7E57A0000000000000000002 /* SportsScoresTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SportsScoresTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E57F1D6E700000000000001 /* FavoriteSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteSnapshot.swift; sourceTree = "<group>"; };
+		7E57F1D6E700000000000003 /* FavoriteSnapshotLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteSnapshotLoader.swift; sourceTree = "<group>"; };
+		7E57F1D6E700000000000005 /* FavoriteWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteWidgetViews.swift; sourceTree = "<group>"; };
+		7E57F1D6E700000000000007 /* FavoritesShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesShare.swift; sourceTree = "<group>"; };
+		7E57F1D6E700000000000009 /* WidgetLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLink.swift; sourceTree = "<group>"; };
+		7E57F1D6E70000000000000B /* SportsScores.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SportsScores.entitlements; sourceTree = "<group>"; };
+		7E57F1D6E70000000000000C /* SportsScoresWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsScoresWidget.swift; sourceTree = "<group>"; };
+		7E57F1D6E70000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7E57F1D6E70000000000000E /* FavoriteWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteWidgetTests.swift; sourceTree = "<group>"; };
+		7E57F1D6E700000000000010 /* SportsScoresWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SportsScoresWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E57F1D6E800000000000001 /* WidgetClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetClock.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000004 /* LeagueBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueBoard.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueBoardLoader.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueWidgetViews.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueScoresWidget.swift; sourceTree = "<group>"; };
+		7E57F1D6E80000000000000F /* WidgetGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGameView.swift; sourceTree = "<group>"; };
+		7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeagueWidgetTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -426,6 +524,7 @@
 		75CA8C28B9D39AAE47A61FBF /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				7E57F1D6E700000000000010 /* SportsScoresWidget.appex */,
 				1C3E87CD273A22E278284964 /* SportsScores.app */,
 				7E57A0000000000000000002 /* SportsScoresTests.xctest */,
 			);
@@ -435,6 +534,8 @@
 		93F89AD5194F005298C2DA73 /* SportsScores */ = {
 			isa = PBXGroup;
 			children = (
+				7E57F1D6E700000000000046 /* Widget */,
+				7E57F1D6E70000000000000B /* SportsScores.entitlements */,
 				636254F8AA33A59EC7DE9718 /* Assets.xcassets */,
 				7E57A00000000000000000B6 /* radio_links.json */,
 				5C7235DC0E2395602DD8FA74 /* ContentView.swift */,
@@ -548,6 +649,7 @@
 				A9F2BB0CD2C7656B02544A70 /* WorldCupPathDetailView.swift */,
 				F80EB90ACAB4BA3DF377959B /* WorldCupPathView.swift */,
 				BC0CEB0D3A5E7470A9CA7DB9 /* WorldCupTeamView.swift */,
+				7E57F1D6E80000000000000F /* WidgetGameView.swift */,
 				19CD8D9F1CDE9B2008BF5830 /* Components */,
 			);
 			path = Views;
@@ -556,6 +658,7 @@
 		D0FD2DA0DFF7C8B54F8F3DD8 = {
 			isa = PBXGroup;
 			children = (
+				7E57F1D6E700000000000047 /* SportsScoresWidget */,
 				93F89AD5194F005298C2DA73 /* SportsScores */,
 				7E57A0000000000000000006 /* SportsScoresTests */,
 				75CA8C28B9D39AAE47A61FBF /* Products */,
@@ -606,6 +709,8 @@
 		7E57A0000000000000000006 /* SportsScoresTests */ = {
 			isa = PBXGroup;
 			children = (
+				7E57F1D6E70000000000000E /* FavoriteWidgetTests.swift */,
+				7E57F1D6E800000000000011 /* LeagueWidgetTests.swift */,
 				7E57A0000000000000000007 /* FeedDecodingTests.swift */,
 				7E57A0000000000000000008 /* PlayAudioGeometryGridTests.swift */,
 				D21FE50000000000000000A2 /* DriveResultsGridTests.swift */,
@@ -635,6 +740,32 @@
 			path = SportsScoresTests;
 			sourceTree = "<group>";
 		};
+		7E57F1D6E700000000000046 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				7E57F1D6E700000000000001 /* FavoriteSnapshot.swift */,
+				7E57F1D6E700000000000003 /* FavoriteSnapshotLoader.swift */,
+				7E57F1D6E700000000000005 /* FavoriteWidgetViews.swift */,
+				7E57F1D6E80000000000000A /* LeagueWidgetViews.swift */,
+				7E57F1D6E800000000000007 /* LeagueBoardLoader.swift */,
+				7E57F1D6E800000000000004 /* LeagueBoard.swift */,
+				7E57F1D6E800000000000001 /* WidgetClock.swift */,
+				7E57F1D6E700000000000007 /* FavoritesShare.swift */,
+				7E57F1D6E700000000000009 /* WidgetLink.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		7E57F1D6E700000000000047 /* SportsScoresWidget */ = {
+			isa = PBXGroup;
+			children = (
+				7E57F1D6E70000000000000D /* Info.plist */,
+				7E57F1D6E70000000000000C /* SportsScoresWidget.swift */,
+				7E57F1D6E80000000000000D /* LeagueScoresWidget.swift */,
+			);
+			path = SportsScoresWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -644,10 +775,12 @@
 			buildPhases = (
 				B01D79E877D1BEB9DB80AECC /* Sources */,
 				55D09A181A37C27B18CC72F9 /* Resources */,
+				7E57F1D6E700000000000040 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7E57F1D6E700000000000041 /* PBXTargetDependency */,
 			);
 			name = SportsScores;
 			packageProductDependencies = (
@@ -676,10 +809,36 @@
 			productReference = 7E57A0000000000000000002 /* SportsScoresTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		7E57F1D6E70000000000003C /* SportsScoresWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57F1D6E700000000000043 /* Build configuration list for PBXNativeTarget "SportsScoresWidget" */;
+			buildPhases = (
+				7E57F1D6E70000000000003D /* Sources */,
+				7E57F1D6E70000000000003E /* Frameworks */,
+				7E57F1D6E70000000000003F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SportsScoresWidget;
+			packageProductDependencies = (
+			);
+			productName = SportsScoresWidget;
+			productReference = 7E57F1D6E700000000000010 /* SportsScoresWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		7E57A0000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E57F1D6E70000000000003E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -702,6 +861,10 @@
 					7E57A0000000000000000001 = {
 						TestTargetID = A9B008DFCA169D8E9BF1FAEE;
 					};
+					7E57F1D6E70000000000003C = {
+						DevelopmentTeam = P887QF74N8;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 850FEF3B5DECC6C82CB83CC7 /* Build configuration list for PBXProject "SportsScores" */;
@@ -719,6 +882,7 @@
 			projectRoot = "";
 			targets = (
 				A9B008DFCA169D8E9BF1FAEE /* SportsScores */,
+				7E57F1D6E70000000000003C /* SportsScoresWidget */,
 				7E57A0000000000000000001 /* SportsScoresTests */,
 			);
 		};
@@ -741,6 +905,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E57F1D6E70000000000003F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -748,6 +919,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7E57F1D6E700000000000002 /* FavoriteSnapshot.swift in Sources */,
+				7E57F1D6E700000000000004 /* FavoriteSnapshotLoader.swift in Sources */,
+				7E57F1D6E700000000000006 /* FavoriteWidgetViews.swift in Sources */,
+				7E57F1D6E800000000000010 /* WidgetGameView.swift in Sources */,
+				7E57F1D6E80000000000000B /* LeagueWidgetViews.swift in Sources */,
+				7E57F1D6E800000000000008 /* LeagueBoardLoader.swift in Sources */,
+				7E57F1D6E800000000000005 /* LeagueBoard.swift in Sources */,
+				7E57F1D6E800000000000002 /* WidgetClock.swift in Sources */,
+				7E57F1D6E700000000000008 /* FavoritesShare.swift in Sources */,
+				7E57F1D6E70000000000000A /* WidgetLink.swift in Sources */,
 				71558223E4B1963628A115D5 /* AccessibleTableBridge.swift in Sources */,
 				6E7FE1E48B37B17EB195284D /* AppLifecycle.swift in Sources */,
 				BC4CAE67D1B91E0DD0EF8F48 /* AppSettings.swift in Sources */,
@@ -902,6 +1083,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7E57F1D6E70000000000000F /* FavoriteWidgetTests.swift in Sources */,
+				7E57F1D6E800000000000012 /* LeagueWidgetTests.swift in Sources */,
 				7E57A0000000000000000009 /* FeedDecodingTests.swift in Sources */,
 				7E57A000000000000000000A /* PlayAudioGeometryGridTests.swift in Sources */,
 				D21FE50000000000000000B2 /* DriveResultsGridTests.swift in Sources */,
@@ -930,6 +1113,60 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E57F1D6E70000000000003D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E57F1D6E700000000000011 /* SportsScoresWidget.swift in Sources */,
+				7E57F1D6E700000000000012 /* BoxScoreTables.swift in Sources */,
+				7E57F1D6E700000000000013 /* DivisionStandings.swift in Sources */,
+				7E57F1D6E700000000000014 /* Draft.swift in Sources */,
+				7E57F1D6E700000000000015 /* ESPNAPIResponseModels.swift in Sources */,
+				7E57F1D6E700000000000016 /* FavoriteCardGames.swift in Sources */,
+				7E57F1D6E700000000000017 /* Game.swift in Sources */,
+				7E57F1D6E700000000000018 /* GameDetails.swift in Sources */,
+				7E57F1D6E700000000000019 /* Golf.swift in Sources */,
+				7E57F1D6E70000000000001A /* GolfAPIModels.swift in Sources */,
+				7E57F1D6E70000000000001B /* GolfRules.swift in Sources */,
+				7E57F1D6E70000000000001C /* LeagueVenues.swift in Sources */,
+				7E57F1D6E70000000000001D /* News.swift in Sources */,
+				7E57F1D6E70000000000001E /* OnIce.swift in Sources */,
+				7E57F1D6E70000000000001F /* PlayoffPicture.swift in Sources */,
+				7E57F1D6E700000000000020 /* Postseason.swift in Sources */,
+				7E57F1D6E700000000000021 /* Racing.swift in Sources */,
+				7E57F1D6E700000000000022 /* RacingAPIModels.swift in Sources */,
+				7E57F1D6E700000000000023 /* Schedule.swift in Sources */,
+				7E57F1D6E700000000000024 /* SeasonCalendar.swift in Sources */,
+				7E57F1D6E700000000000025 /* Sport.swift in Sources */,
+				7E57F1D6E700000000000026 /* Standings.swift in Sources */,
+				7E57F1D6E700000000000027 /* StatGlossary.swift in Sources */,
+				7E57F1D6E700000000000028 /* TeamHubModels.swift in Sources */,
+				7E57F1D6E700000000000029 /* TeamStatCatalog.swift in Sources */,
+				7E57F1D6E70000000000002A /* Transaction.swift in Sources */,
+				7E57F1D6E70000000000002B /* TransactionPaging.swift in Sources */,
+				7E57F1D6E70000000000002C /* WorldCup.swift in Sources */,
+				7E57F1D6E70000000000002D /* CFLAPIService.swift in Sources */,
+				7E57F1D6E70000000000002E /* ESPNAPIService.swift in Sources */,
+				7E57F1D6E70000000000002F /* PlayAudioGeometry.swift in Sources */,
+				7E57F1D6E700000000000030 /* ScheduleCacheStore.swift in Sources */,
+				7E57F1D6E700000000000031 /* TeamStatsStore.swift in Sources */,
+				7E57F1D6E700000000000032 /* VenueCacheStore.swift in Sources */,
+				7E57F1D6E700000000000033 /* TeamNamePreference.swift in Sources */,
+				7E57F1D6E700000000000034 /* ScoreboardDay.swift in Sources */,
+				7E57F1D6E700000000000035 /* FavoriteSnapshot.swift in Sources */,
+				7E57F1D6E700000000000036 /* FavoriteSnapshotLoader.swift in Sources */,
+				7E57F1D6E700000000000037 /* FavoriteWidgetViews.swift in Sources */,
+				7E57F1D6E80000000000000E /* LeagueScoresWidget.swift in Sources */,
+				7E57F1D6E80000000000000C /* LeagueWidgetViews.swift in Sources */,
+				7E57F1D6E800000000000009 /* LeagueBoardLoader.swift in Sources */,
+				7E57F1D6E800000000000006 /* LeagueBoard.swift in Sources */,
+				7E57F1D6E800000000000003 /* WidgetClock.swift in Sources */,
+				7E57F1D6E700000000000038 /* FavoritesShare.swift in Sources */,
+				7E57F1D6E700000000000039 /* WidgetLink.swift in Sources */,
+				7E57F1D6E70000000000003A /* Collection+Safe.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -937,6 +1174,11 @@
 			isa = PBXTargetDependency;
 			target = A9B008DFCA169D8E9BF1FAEE /* SportsScores */;
 			targetProxy = 7E57A000000000000000000C /* PBXContainerItemProxy */;
+		};
+		7E57F1D6E700000000000041 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E57F1D6E70000000000003C /* SportsScoresWidget */;
+			targetProxy = 7E57F1D6E700000000000042 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -946,6 +1188,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SportsScores/SportsScores.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 40;
@@ -967,6 +1210,7 @@
 				);
 				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sportsscores.app;
+				PROVISIONING_PROFILE_SPECIFIER = "$(SCORES_APP_PROFILE)";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -979,6 +1223,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SportsScores/SportsScores.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 40;
@@ -1000,6 +1245,7 @@
 				);
 				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sportsscores.app;
+				PROVISIONING_PROFILE_SPECIFIER = "$(SCORES_APP_PROFILE)";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1182,6 +1428,70 @@
 			};
 			name = Release;
 		};
+		7E57F1D6E700000000000044 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SportsScores/SportsScores.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 40;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
+				DEVELOPMENT_TEAM = P887QF74N8;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SportsScoresWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sports Scores Fast";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsscores.app.widget;
+				PRODUCT_NAME = SportsScoresWidget;
+				PROVISIONING_PROFILE_SPECIFIER = "$(SCORES_WIDGET_PROFILE)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7E57F1D6E700000000000045 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SportsScores/SportsScores.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 40;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
+				DEVELOPMENT_TEAM = P887QF74N8;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SportsScoresWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sports Scores Fast";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsscores.app.widget;
+				PRODUCT_NAME = SportsScoresWidget;
+				PROVISIONING_PROFILE_SPECIFIER = "$(SCORES_WIDGET_PROFILE)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1208,6 +1518,15 @@
 			buildConfigurations = (
 				7E57A000000000000000000E /* Debug */,
 				7E57A000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7E57F1D6E700000000000043 /* Build configuration list for PBXNativeTarget "SportsScoresWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57F1D6E700000000000044 /* Debug */,
+				7E57F1D6E700000000000045 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

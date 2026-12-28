@@ -11,6 +11,7 @@
 
 import Foundation
 import Combine
+import WidgetKit
 
 private enum StorageKeys {
     static let teamNamePreference = "teamNamePreference"
@@ -42,6 +43,7 @@ final class AppSettings: ObservableObject {
                 teamNamePreference.rawValue,
                 forKey: StorageKeys.teamNamePreference
             )
+            shareSettingsWithWidget()
         }
     }
 
@@ -129,6 +131,22 @@ final class AppSettings: ObservableObject {
             if let data = try? JSONEncoder().encode(favoriteTeams) {
                 UserDefaults.standard.set(data, forKey: StorageKeys.favoriteTeams)
             }
+            shareFavoritesWithWidget()
+        }
+    }
+
+    /// The widget reads its own copy, and is redrawn when that changes.
+    private func shareFavoritesWithWidget() {
+        if FavoritesShare.save(favoriteTeams) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /// How teams are announced and which college football games there are go for the League
+    /// Scores widget too.
+    private func shareSettingsWithWidget() {
+        if WidgetSettings(teamNames: teamNamePreference, collegeFootball: ncaafCoverage).save() {
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -175,6 +193,7 @@ final class AppSettings: ObservableObject {
                 ncaafCoverage.rawValue,
                 forKey: StorageKeys.ncaafCoverage
             )
+            shareSettingsWithWidget()
         }
     }
 
@@ -276,5 +295,8 @@ final class AppSettings: ObservableObject {
         } else {
             favoriteTeams = []
         }
+        // Favorites from before there was a widget, or that it couldn't be given last time.
+        shareFavoritesWithWidget()
+        shareSettingsWithWidget()
     }
 }
