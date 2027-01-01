@@ -1,0 +1,59 @@
+name: Retry the iPhone data check
+
+# Started by validate-espn.yml when GitHub had no Mac for its iPhone job. Waits for that run
+# to end and a while longer, then runs the job again, with the jobs that depend on it. The
+# same run then ends with the new result. Does nothing if someone has rerun it meanwhile.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The Validate ESPN data run to retry."
+        required: true
+        type: string
+      attempt:
+        description: "Which attempt of that run had no Mac."
+        required: true
+        type: string
+      wait_minutes:
+        description: "How long to wait first, for a Mac to come free."
+        required: false
+        type: string
+        default: '20'
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Wait, then run the iPhone job again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: repos/${{ github.repository }}/actions
+          RUN_ID: ${{ inputs.run_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          WAIT: ${{ inputs.wait_minutes }}
+        run: |
+          set -euo pipefail
+          for value in "$RUN_ID" "$ATTEMPT" "$WAIT"; do
+            if ! [[ "$value" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::Every input has to be a whole number above zero"
+              exit 1
+            fi
+          done
+          while true; do
+            status=$(gh api "$REPO/runs/$RUN_ID" --jq .status)
+            if [ "$status" = "completed" ]; then break; fi
+            sleep 15
+          done
+          sleep "${WAIT}m"
+          now=$(gh api "$REPO/runs/$RUN_ID" --jq '"\(.status) \(.run_attempt)"')
+          if [ "$now" != "completed $ATTEMPT" ]; then
+            echo "The run has been started again since (now: $now), so there's nothing to do."
+            exit 0
+          fi
+          job=$(gh api "$REPO/runs/$RUN_ID/jobs" --jq '.jobs[] | select(.name == "ios-decode") | .id')
+          gh api -X POST "$REPO/jobs/$job/rerun"

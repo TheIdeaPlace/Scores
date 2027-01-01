@@ -918,6 +918,32 @@ class TestTeamHub:
         assert statuses(report, "App: team info") == [v.PASS]
         assert statuses(report, "App: roster") == [v.PASS]
 
+    @pytest.mark.parametrize("key, recorded, listed, unavailable, expected, looked_at", [
+        ("NCAAWB", {"T1"}, {"T1"}, False, v.PASS, "T1"),        # T0 is from a lower division
+        ("NCAAWB", set(), {"T1"}, False, v.FAIL, "T1"),         # neither has one: the field is gone
+        ("NCAAWB", {"T1"}, {"T0", "T1"}, False, v.FAIL, "T0"),  # a top division team lost its record
+        ("NCAAWB", {"T1"}, {"T1"}, True, v.FAIL, "T0"),         # the request for the record failed
+        ("NCAAWB", {"T1"}, set(), False, v.FAIL, "T0"),         # no standings to tell by
+        ("NBA", {"T1"}, {"T1"}, False, v.FAIL, "T0"),           # no lower divisions here
+    ])
+    def test_a_college_opponent_with_no_record(self, monkeypatch, key, recorded, listed, unavailable,
+                                               expected, looked_at):
+        import espn_api
+        app = StubbedApp(monkeypatch)
+        app.set("get_standings", [{"team_id": t, "wins": 1, "losses": 0} for t in listed])
+        monkeypatch.setattr(espn_api, "get_team_info", lambda _, team: {
+            "name": team, "record_overall": "1-0" if team in recorded else "",
+            "record_unavailable": unavailable and team not in recorded})
+        asked = []
+        monkeypatch.setattr(espn_api, "get_team_roster", lambda _, team: asked.append(team) or [
+            {"name": "A Player", "height": "6' 2\""}])
+        played = event()
+        played["date"] = datetime.now(timezone.utc).isoformat()
+        report = v.Report()
+        v.check_team_hub(FakeHttp(default=(200, {})), report, league(key), played, True)
+        assert statuses(report, "App: team info") == [expected]
+        assert asked == [looked_at]
+
     def test_a_roster_espn_has_and_the_app_lost_fails_any_season(self, monkeypatch):
         app = StubbedApp(monkeypatch)
         app.set("get_team_roster", [])
@@ -2656,6 +2682,32 @@ class TestAppScores:
         v.check_app_scores(report, league("NBA"), self.final())
         assert FAIL_IN(report, "App: game list")
         assert "didn't list it" in detail(report, "App: game list")
+
+    @pytest.mark.parametrize("start, listed_on, found", [
+        ("2026-12-19T05:30Z", "2026-12-18", True),   # 12:30 AM Eastern, on the night before's board
+        ("2026-12-19T05:30Z", "2026-12-19", True),
+        ("2026-12-19T05:30Z", "2026-12-17", False),
+        ("2026-12-19T17:00Z", "2026-12-18", False),  # noon Eastern has no business there
+    ])
+    def test_a_game_just_after_midnight_eastern(self, monkeypatch, start, listed_on, found):
+        import espn_api
+        from models import game
+        final = self.final()
+        final["date"] = start
+        monkeypatch.setattr(espn_api, "get_scores",
+                            lambda key, day: [{"id": final["id"]}] if day.isoformat() == listed_on else [])
+
+        class Row:
+            def __init__(self, *a):
+                pass
+
+            def get_display_text(self):
+                return "A at B"
+
+        monkeypatch.setattr(game, "GameData", Row)
+        report = v.Report()
+        v.check_app_scores(report, league("NCAAWB"), final)
+        assert statuses(report, "App: game list") == [v.PASS if found else v.FAIL]
 
     def test_get_scores_raising(self, monkeypatch):
         import espn_api

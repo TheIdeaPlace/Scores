@@ -852,6 +852,18 @@ def espn_date(iso):
     return moment.astimezone(pytz.timezone("America/New_York")).date()
 
 
+# ESPN files a game that starts just after midnight Eastern under the night before: a 12:30 AM
+# women's college game on December 19, 2026 was on the 18th's scoreboard.
+LATE_NIGHT_ENDS = 5
+
+
+def espn_dates(iso):
+    """The days ESPN might file a game under, likeliest first."""
+    moment = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(pytz.timezone("America/New_York"))
+    day = moment.date()
+    return [day, day - timedelta(days=1)] if moment.hour < LATE_NIGHT_ENDS else [day]
+
+
 def days_since(event, today=None):
     return ((today or date.today()) - espn_date(event["date"])).days
 
@@ -983,7 +995,6 @@ def check_app_scores(report, league, event):
     import espn_api
     from models.game import GameData
 
-    day = espn_date(event["date"])
     try:
         if league.family == FOOTBALL:
             week = (event.get("week") or {}).get("number")
@@ -994,7 +1005,10 @@ def check_app_scores(report, league, event):
                 return
             games = espn_api.get_scores(league.key, week=week, season=season, seasontype=season_type)
         else:
-            games = espn_api.get_scores(league.key, day)
+            for day in espn_dates(event["date"]):
+                games = espn_api.get_scores(league.key, day)
+                if any(str(g.get("id")) == str(event["id"]) for g in games):
+                    break
     except Exception as e:
         report.fail(league.key, "App: game list", f"get_scores raised {type(e).__name__}: {e}")
         return
@@ -1397,9 +1411,12 @@ def check_team_record(report, league, team_id, name, record):
 def check_team_hub(http, report, league, event, in_season):
     import espn_api
 
-    competitor = event["competitions"][0]["competitors"][0]
-    team_id = str((competitor.get("team") or {}).get("id", ""))
-    name = (competitor.get("team") or {}).get("displayName")
+    def team_of(competitor):
+        team = competitor.get("team") or {}
+        return str(team.get("id", "")), team.get("displayName")
+
+    competitors = event["competitions"][0]["competitors"]
+    team_id, name = team_of(competitors[0])
     if not team_id:
         report.fail(league.key, "Team hub", f"final {event['id']}'s team has no id")
         return
@@ -1412,6 +1429,20 @@ def check_team_hub(http, report, league, event, in_season):
             return None
 
     info = checked("App: team info", espn_api.get_team_info, league.key, team_id)
+    # A college team can play one from a lower division, which ESPN keeps no record for, as
+    # Alaska Anchorage in November 2026. Then the other team is the one to look at. Standings
+    # have only the top division, so a team they list, or a request that failed, is no excuse.
+    if (info and info.get("name") and not info.get("record_overall") and not info.get("record_unavailable")
+            and league.is_college and league.team_records and len(competitors) > 1):
+        try:
+            listed = {str(r.get("team_id")) for r in espn_api.get_standings(league.key)}
+        except Exception:
+            listed = set()  # check_standings reports this. Here it means the team can't be excused.
+        other_id, other_name = team_of(competitors[1])
+        if other_id in listed and team_id not in listed:
+            other = checked("App: team info", espn_api.get_team_info, league.key, other_id)
+            if other is not None:
+                team_id, name, info = other_id, other_name, other
     if info is not None:
         if not info.get("name"):
             report.fail(league.key, "App: team info", f"no name for team {team_id}")
