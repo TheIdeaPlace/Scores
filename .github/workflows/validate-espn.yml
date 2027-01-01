@@ -14,7 +14,10 @@ name: Validate ESPN data
 # opens an issue, or adds to the open one. The next good nightly run closes it.
 #
 # Nightly and on demand, the iPhone's real models then decode the payloads this run saved,
-# on a Mac. A pull request skips that part.
+# on a Mac. A pull request skips that part. GitHub gives up on a job it can't find a Mac for
+# within 15 minutes, which says nothing about the data: that raises no alarm, and
+# validate-espn-retry.yml runs the job again later, up to three times. If there's never a
+# Mac, the run stays failed.
 #
 # GitHub turns off scheduled workflows after 60 days with no activity in the repo. If the
 # nightly runs have stopped, re-enable this one on the Actions tab.
@@ -22,6 +25,8 @@ name: Validate ESPN data
 # To try the alarm, which only ever runs for real at night:
 #     gh workflow run validate-espn.yml -f alarm_test=fail       opens the issue
 #     gh workflow run validate-espn.yml -f alarm_test=recover    closes it, if the run passes
+#     gh workflow run validate-espn.yml -f alarm_test=no-mac     acts as if there was no Mac at
+#                                                                first, then retries as recover
 
 on:
   workflow_dispatch:
@@ -31,7 +36,7 @@ on:
         required: false
         type: string
       alarm_test:
-        description: "Try the nightly alarm: fail reports a made-up failure, recover acts on a real pass."
+        description: "Try the nightly alarm: fail reports a made-up failure, recover acts on a real pass, no-mac tries the retry."
         required: false
         type: choice
         default: none
@@ -39,9 +44,11 @@ on:
           - none
           - fail
           - recover
+          - no-mac
   schedule:
-    # 10:00 UTC, the small hours in the US: last night's games are final by then.
-    - cron: '0 10 * * *'
+    # 10:23 UTC, the small hours in the US: last night's games are final by then. Off the
+    # hour, when GitHub's schedule is busiest and runs start late.
+    - cron: '23 10 * * *'
   pull_request:
     paths:
       - 'tools/validate_espn.py'
@@ -118,9 +125,13 @@ jobs:
       needs.validate.outputs.payloads == 'true' && inputs.alarm_test != 'fail'
     # Same image as ios-release.yml, so this builds with the Xcode and iOS SDK that
     # App Store builds use.
-    runs-on: xcode-27
+    runs-on: ${{ inputs.alarm_test == 'no-mac' && github.run_attempt == 1 && 'ubuntu-latest' || 'xcode-27' }}
     timeout-minutes: 45
     steps:
+      - name: Act as if there was no Mac
+        if: inputs.alarm_test == 'no-mac' && github.run_attempt == 1
+        run: exit 1
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -175,6 +186,27 @@ jobs:
           path: ios-decode-errors.txt
           if-no-files-found: ignore
 
+  # A run can't rerun its own job while it's going, so another workflow does. "abandoned" is
+  # GitHub's result for a job no machine ever picked up.
+  retry:
+    needs: [validate, ios-decode]
+    if: >-
+      !cancelled() && needs.validate.result == 'success' && github.run_attempt < 4 &&
+      (needs.ios-decode.result == 'abandoned' ||
+       (inputs.alarm_test == 'no-mac' && github.run_attempt == 1))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Ask for another try later
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          WAIT: ${{ inputs.alarm_test == 'no-mac' && '1' || '20' }}
+        run: gh workflow run validate-espn-retry.yml --ref "$REF" -f run_id="$RUN_ID" -f wait_minutes="$WAIT"
+
   # Kept apart so that the job running code against live data never holds a write token.
   # One open issue, however many nights it takes to fix, rather than one per night.
   alarm:
@@ -191,6 +223,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       RESULT: ${{ needs.validate.result }}
       IOS_RESULT: ${{ needs.ios-decode.result }}
+      NO_MAC: ${{ needs.ios-decode.result == 'abandoned' || (inputs.alarm_test == 'no-mac' && github.run_attempt == 1) }}
       LEAGUE: ${{ inputs.league }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       LABEL: espn-validation
@@ -217,6 +250,11 @@ jobs:
             if [ -n "$existing" ] && [ -z "$LEAGUE" ]; then
               gh issue close "$existing" --comment "The data check passed again: $RUN_URL"
             fi
+            exit 0
+          fi
+          # Not a pass, so an open issue stays open, but nothing was found wrong either.
+          if [ "$RESULT" = "success" ] && [ "$NO_MAC" = "true" ]; then
+            echo "::warning::GitHub had no Mac for the iPhone's decode, so it didn't run. The feeds gave Windows what it needs."
             exit 0
           fi
           gh label create "$LABEL" --color D93F0B --description "The live data check failed" --force
