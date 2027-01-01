@@ -1430,13 +1430,19 @@ def check_team_hub(http, report, league, event, in_season):
 
     info = checked("App: team info", espn_api.get_team_info, league.key, team_id)
     # A college team can play one from a lower division, which ESPN keeps no record for, as
-    # Alaska Anchorage in November 2026. Then the other team is the one to look at.
-    if (info and info.get("name") and not info.get("record_overall")
+    # Alaska Anchorage in November 2026. Then the other team is the one to look at. Standings
+    # have only the top division, so a team they list, or a request that failed, is no excuse.
+    if (info and info.get("name") and not info.get("record_overall") and not info.get("record_unavailable")
             and league.is_college and league.team_records and len(competitors) > 1):
+        try:
+            listed = {str(r.get("team_id")) for r in espn_api.get_standings(league.key)}
+        except Exception:
+            listed = set()  # check_standings reports this. Here it means the team can't be excused.
         other_id, other_name = team_of(competitors[1])
-        other = checked("App: team info", espn_api.get_team_info, league.key, other_id) if other_id else None
-        if other and other.get("record_overall"):
-            team_id, name, info = other_id, other_name, other
+        if other_id in listed and team_id not in listed:
+            other = checked("App: team info", espn_api.get_team_info, league.key, other_id)
+            if other is not None:
+                team_id, name, info = other_id, other_name, other
     if info is not None:
         if not info.get("name"):
             report.fail(league.key, "App: team info", f"no name for team {team_id}")

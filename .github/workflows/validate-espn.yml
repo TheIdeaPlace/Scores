@@ -204,8 +204,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
           RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
           WAIT: ${{ inputs.alarm_test == 'no-mac' && '1' || '20' }}
-        run: gh workflow run validate-espn-retry.yml --ref "$REF" -f run_id="$RUN_ID" -f wait_minutes="$WAIT"
+        run: >-
+          gh workflow run validate-espn-retry.yml --ref "$REF"
+          -f run_id="$RUN_ID" -f attempt="$ATTEMPT" -f wait_minutes="$WAIT"
 
   # Kept apart so that the job running code against live data never holds a write token.
   # One open issue, however many nights it takes to fix, rather than one per night.

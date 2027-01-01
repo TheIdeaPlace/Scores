@@ -918,16 +918,22 @@ class TestTeamHub:
         assert statuses(report, "App: team info") == [v.PASS]
         assert statuses(report, "App: roster") == [v.PASS]
 
-    @pytest.mark.parametrize("key, recorded, expected", [
-        ("NCAAWB", {"T1"}, v.PASS),  # T0 is from a lower division
-        ("NCAAWB", set(), v.FAIL),   # neither has one: the field is gone
-        ("NBA", {"T1"}, v.FAIL),     # no lower divisions here
+    @pytest.mark.parametrize("key, recorded, listed, unavailable, expected, looked_at", [
+        ("NCAAWB", {"T1"}, {"T1"}, False, v.PASS, "T1"),        # T0 is from a lower division
+        ("NCAAWB", set(), {"T1"}, False, v.FAIL, "T1"),         # neither has one: the field is gone
+        ("NCAAWB", {"T1"}, {"T0", "T1"}, False, v.FAIL, "T0"),  # a top division team lost its record
+        ("NCAAWB", {"T1"}, {"T1"}, True, v.FAIL, "T0"),         # the request for the record failed
+        ("NCAAWB", {"T1"}, set(), False, v.FAIL, "T0"),         # no standings to tell by
+        ("NBA", {"T1"}, {"T1"}, False, v.FAIL, "T0"),           # no lower divisions here
     ])
-    def test_a_college_opponent_with_no_record(self, monkeypatch, key, recorded, expected):
+    def test_a_college_opponent_with_no_record(self, monkeypatch, key, recorded, listed, unavailable,
+                                               expected, looked_at):
         import espn_api
-        StubbedApp(monkeypatch)
+        app = StubbedApp(monkeypatch)
+        app.set("get_standings", [{"team_id": t, "wins": 1, "losses": 0} for t in listed])
         monkeypatch.setattr(espn_api, "get_team_info", lambda _, team: {
-            "name": team, "record_overall": "1-0" if team in recorded else ""})
+            "name": team, "record_overall": "1-0" if team in recorded else "",
+            "record_unavailable": unavailable and team not in recorded})
         asked = []
         monkeypatch.setattr(espn_api, "get_team_roster", lambda _, team: asked.append(team) or [
             {"name": "A Player", "height": "6' 2\""}])
@@ -936,7 +942,7 @@ class TestTeamHub:
         report = v.Report()
         v.check_team_hub(FakeHttp(default=(200, {})), report, league(key), played, True)
         assert statuses(report, "App: team info") == [expected]
-        assert asked == ["T1" if expected == v.PASS else "T0"]
+        assert asked == [looked_at]
 
     def test_a_roster_espn_has_and_the_app_lost_fails_any_season(self, monkeypatch):
         app = StubbedApp(monkeypatch)
